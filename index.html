@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MineralIA — App de Mineralogía</title>
+<meta name="description" content="Explora, identifica y colecciona minerales. Aprende con fichas, un identificador guiado y juegos.">
+<style>
+:root{
+  --ink:#17201b; --ink2:#435047; --muted:#7a877e;
+  --bg:#f3efe6; --paper:#fffdf7; --line:#e2d9c7;
+  --deep:#14231d; --deep2:#1e3529;
+  --copper:#b7791f; --copper2:#d99a2b;
+  --amethyst:#7c5cbf; --teal:#177e70; --rose:#c94f6d;
+  --radius:20px; --shadow:0 14px 36px rgba(23,32,27,.11);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:78px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(20,35,29,.96);color:#fff;backdrop-filter:blur(8px);border-bottom:3px solid var(--copper2)}
+.topbar-in{max-width:1120px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;letter-spacing:.2px}
+.logo-mark{width:38px;height:38px;display:grid;place-items:center;background:linear-gradient(145deg,#e8b64c,#8a5a12);clip-path:polygon(50% 0,92% 28%,78% 100%,22% 100%,8% 28%);font-size:19px}
+.logo small{display:block;font-size:11px;font-weight:600;color:#cdbd94;letter-spacing:1.6px;text-transform:uppercase}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pillbtn{background:#243b30;color:#f5e7c6;border:1px solid #3c5a49;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
+.pillbtn:hover{background:#2e4a3c}
+.badge-count{background:var(--copper2);color:#231603;border-radius:999px;padding:1px 8px;margin-left:5px;font-size:12px}
+
+.wrap{max-width:1120px;margin:auto;padding:0 18px 40px}
+
+/* Hero */
+.hero{margin:22px 0 18px;background:radial-gradient(600px 300px at 85% -20%,rgba(217,154,43,.5),transparent 60%),linear-gradient(135deg,var(--deep),var(--deep2));color:#fff;border-radius:28px;padding:30px 26px;position:relative;overflow:hidden}
+.hero h1{margin:0 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.05}
+.hero h1 em{color:#eec26a;font-style:normal}
+.hero p{margin:0 0 20px;color:#cfdccf;max-width:560px;line-height:1.55}
+.hero-crystals{position:absolute;right:18px;bottom:-14px;display:flex;gap:8px;opacity:.9;pointer-events:none}
+.hc{clip-path:polygon(50% 0,95% 32%,80% 100%,20% 100%,5% 32%)}
+.searchbar{display:flex;gap:10px;max-width:620px;position:relative;z-index:2}
+.searchbar input{flex:1;border:none;border-radius:999px;padding:15px 20px;font-size:16px;background:#fff;color:var(--ink);outline:none;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.searchbar input:focus{box-shadow:0 0 0 3px var(--copper2)}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;position:relative;z-index:2}
+.hero-chips button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600}
+.hero-chips button:hover{background:rgba(255,255,255,.22)}
+.stats{display:flex;gap:22px;margin-top:22px;flex-wrap:wrap}
+.stat b{font-size:22px;display:block;color:#eec26a}
+.stat span{font-size:12px;color:#aebfae;text-transform:uppercase;letter-spacing:1px}
+
+/* Filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px;align-items:center}
+.chip{border:1.5px solid var(--line);background:var(--paper);color:var(--ink2);border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px}
+.chip:hover{border-color:var(--copper)}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.selects{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.selects select{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 12px;font-weight:600;color:var(--ink2)}
+
+/* Grid cards */
+.section-title{display:flex;align-items:baseline;gap:10px;margin:26px 0 14px}
+.section-title h2{margin:0;font-size:23px}
+.section-title span{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 4px 14px rgba(23,32,27,.05);transition:transform .15s,box-shadow .15s;text-align:left;padding:0;width:100%}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.card-visual{height:128px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px}
+.crystal{clip-path:polygon(50% 0,93% 30%,79% 100%,21% 100%,7% 30%);box-shadow:inset -8px -10px 18px rgba(0,0,0,.25)}
+.crystal.c1{width:56px;height:92px}
+.crystal.c2{width:40px;height:66px;margin-left:-8px;opacity:.85}
+.crystal.c3{width:34px;height:54px;margin-left:-6px;opacity:.7}
+.rarity{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.45);color:#ffe9b0;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.5px}
+.card-body{padding:15px 16px 16px}
+.card-body h3{margin:0 0 2px;font-size:18px}
+.formula{color:var(--copper);font-weight:800;font-size:13px;letter-spacing:.3px}
+.card-body p{margin:7px 0 0;color:var(--ink2);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.tag{background:#f1ead9;color:#6b5a33;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.tag.teal{background:#e0f0ec;color:#14665a}
+.tag.gem{background:#ece5fa;color:#5b3ea8}
+
+/* Detail */
+.detail{background:var(--paper);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);margin-top:6px}
+.detail-head{display:flex;gap:20px;padding:26px;flex-wrap:wrap;align-items:center}
+.detail-visual{width:170px;height:170px;border-radius:22px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;flex:none}
+.detail-visual .crystal.c1{width:80px;height:130px}
+.detail-visual .crystal.c2{width:56px;height:96px}
+.detail-info{flex:1;min-width:240px}
+.detail-info h2{margin:0 0 4px;font-size:32px}
+.detail-info .formula{font-size:16px}
+.detail-info>p{color:var(--ink2);line-height:1.6;margin:10px 0 0}
+.props{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 26px 26px}
+.prop{background:#f7f2e4;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.prop span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800;margin-bottom:4px}
+.prop b{font-size:15px}
+.curiosidad{margin:0 26px 26px;background:linear-gradient(135deg,#fdf3d8,#f9e8bd);border:1px solid #ecd28f;border-radius:16px;padding:16px 18px;color:#6b4d0d;line-height:1.55}
+.detail-actions{display:flex;gap:10px;padding:0 26px 26px;flex-wrap:wrap}
+.btn{border:none;border-radius:999px;padding:13px 22px;font-weight:800;font-size:15px}
+.btn-primary{background:var(--copper);color:#fff}
+.btn-primary:hover{background:#9d6517}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink2)}
+.btn-ghost:hover{border-color:var(--copper);color:var(--ink)}
+
+/* Panels: identify / collection / quiz */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:26px;box-shadow:0 4px 14px rgba(23,32,27,.05);margin-top:6px}
+.panel h2{margin:0 0 6px;font-size:25px}
+.panel .sub{color:var(--ink2);line-height:1.55;margin:0 0 20px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.step label{display:block;font-weight:800;margin-bottom:9px;font-size:15px}
+.step label small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.4}
+.choice-row{display:flex;flex-wrap:wrap;gap:7px}
+.choice{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.choice.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.dropzone{border:2px dashed #c9b98a;border-radius:18px;padding:22px;text-align:center;background:#fbf7ea;color:var(--ink2);line-height:1.5}
+.dropzone img{max-width:100%;max-height:190px;border-radius:12px;margin-bottom:10px}
+.swatch{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-4px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.result-list{display:grid;gap:12px;margin-top:18px}
+.result{display:flex;gap:14px;align-items:center;background:#f8f4e9;border:1px solid var(--line);border-radius:16px;padding:12px 14px;width:100%;text-align:left}
+.result:hover{border-color:var(--copper)}
+.result .mini{width:52px;height:64px;flex:none}
+.result h4{margin:0;font-size:16px}
+.result p{margin:3px 0 0;color:var(--ink2);font-size:13px;line-height:1.4}
+.match{margin-left:auto;text-align:center;flex:none}
+.match b{font-size:20px;color:var(--teal);display:block}
+.match span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.bar{height:7px;background:#e9e0c8;border-radius:99px;overflow:hidden;margin-top:5px;width:86px}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.empty-note{background:#f7f2e4;border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--ink2);line-height:1.55}
+
+/* Collection */
+.coll-item{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;flex-wrap:wrap}
+.coll-item .mini{width:46px;height:58px;flex:none}
+.coll-item h4{margin:0}
+.coll-item p{margin:2px 0 0;color:var(--ink2);font-size:13px}
+.qty{display:flex;align-items:center;gap:8px;margin-left:auto}
+.qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font-weight:900;font-size:17px;line-height:1}
+.qty button:hover{border-color:var(--copper)}
+.iconbtn{border:none;background:transparent;font-size:20px;padding:6px;border-radius:10px}
+.iconbtn:hover{background:#f3eede}
+.coll-grid{display:grid;gap:12px}
+.add-form{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;margin-top:16px}
+.add-form input,.add-form select{border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;width:100%}
+@media(max-width:680px){.add-form{grid-template-columns:1fr 1fr}.add-form .btn{grid-column:1/-1}}
+
+/* Quiz */
+.quiz-box{text-align:center}
+.quiz-crystal{margin:8px auto 16px;width:110px;height:140px;display:flex;align-items:flex-end;justify-content:center}
+.quiz-crystal .crystal.c1{width:88px;height:132px}
+.quiz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;max-width:560px;margin:16px auto 0}
+.quiz-opts button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px;font-weight:800;font-size:15px}
+.quiz-opts button:hover{border-color:var(--copper)}
+.quiz-opts button.ok{background:#dff2e4;border-color:#3d9b5f;color:#14532d}
+.quiz-opts button.bad{background:#fbe3e3;border-color:#d9534f;color:#7f1d1d}
+.quiz-score{font-weight:800;color:var(--copper);font-size:15px;letter-spacing:.3px}
+.feedback{min-height:28px;font-weight:700;margin-top:14px;line-height:1.5}
+
+/* Ecuador strip */
+.ecuador{background:linear-gradient(135deg,#14342a,#1e4d3a);color:#fff;border-radius:26px;padding:26px;margin-top:26px}
+.ecuador h2{margin:0 0 8px;font-size:23px}
+.ecuador p{color:#cfe2d4;line-height:1.6;margin:0 0 16px;max-width:680px}
+.ec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ec-card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:15px;text-align:left;color:#fff;width:100%}
+.ec-card:hover{background:rgba(255,255,255,.16)}
+.ec-card b{display:block;font-size:16px;margin-bottom:4px}
+.ec-card span{font-size:13px;color:#bcd2c0;line-height:1.45;display:block}
+
+footer{color:var(--muted);font-size:13px;text-align:center;padding:26px 18px 8px;line-height:1.6}
+
+/* Bottom nav (mobile app feel) */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(20,35,29,.97);display:flex;justify-content:space-around;padding:9px 6px calc(9px + env(safe-area-inset-bottom));border-top:2px solid var(--copper2)}
+.bottomnav button{background:none;border:none;color:#9db3a4;font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 10px;border-radius:12px}
+.bottomnav button .ic{font-size:21px;line-height:1}
+.bottomnav button.on{color:#fff}
+.bottomnav button.on .ic{color:#eec26a}
+
+.tech-details{margin:0 26px 14px;border:1px solid var(--line);border-radius:16px;background:#fbf8ef;overflow:hidden}
+.tech-details summary{cursor:pointer;padding:15px 18px;font-weight:900;color:var(--deep);list-style:none}
+.tech-details summary::-webkit-details-marker{display:none}
+.tech-details summary:hover{color:var(--copper)}
+.tech-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tech-table th,.tech-table td{padding:9px 14px;border-top:1px solid var(--line);vertical-align:top;text-align:left;line-height:1.45}
+.tech-table th{width:34%;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;background:#f4eedd}
+.tech-group{margin:0 26px 14px}
+.tech-group h4{margin:16px 0 8px;font-size:15px;color:var(--deep)}
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.lab-grid .panel{margin-top:0}
+.numrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.numrow label{font-size:13px;font-weight:800;color:var(--ink2)}
+.numrow input{width:100%;margin-top:5px;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff}
+.bigresult{font-size:26px;font-weight:900;color:var(--teal);margin:8px 0 2px}
+.mohs-scale{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:14px 0}
+.mohs-cell{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;text-align:center;font-weight:900;color:var(--ink2)}
+.mohs-cell small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.25}
+.mohs-cell.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.mohs-cell.on small{color:#cdbd94}
+.clave-q{font-size:18px;font-weight:800;line-height:1.4;margin:6px 0 14px}
+.clave-opts{display:grid;gap:9px}
+.clave-opts button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 15px;font-weight:700;color:var(--ink2)}
+.clave-opts button:hover{border-color:var(--teal);color:var(--ink)}
+.comp-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}
+.comp-table th,.comp-table td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top;text-align:left;line-height:1.4}
+.comp-table th{background:#f4eedd;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;width:32%}
+.note-sm{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
+@media(max-width:560px){.mohs-scale{grid-template-columns:repeat(5,1fr)}}
+.rock-visual{height:118px;position:relative}
+.rock-visual .rtipo{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.5);color:#ffe9b0;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.5px;text-transform:uppercase}
+.compbar{display:flex;height:26px;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:8px 0 6px}
+.compbar div{height:100%}
+.comp-legend{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--ink2)}
+.comp-legend span{background:#f7f2e4;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-weight:600}
+.cycle-flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.cycle-node{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;font-weight:800;color:var(--ink2)}
+.cycle-node.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.cycle-arrow{color:var(--copper);font-weight:900}
+.mini-link{background:#ece5fa;color:#5b3ea8;border:none;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800}
+.mini-link:hover{background:#ddd0f5}
+@media(min-width:760px){
+  body{padding-bottom:0}
+  .bottomnav{left:50%;right:auto;transform:translateX(-50%);bottom:16px;border-radius:999px;padding:8px 14px;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  .bottomnav button{flex-direction:row;font-size:14px;padding:8px 14px}
+}
+@media(max-width:560px){
+  .detail-visual{width:100%;height:150px}
+  .searchbar{flex-direction:column}
+  .top-actions .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo"><div class="logo-mark">◆</div><div>MineralIA<small>Mineralogía técnica · campo y laboratorio</small></div></div>
+    <div class="top-actions">
+      <button class="pillbtn hide-sm" data-nav="rocas">🪨 Rocas</button>
+      <button class="pillbtn hide-sm" data-nav="lab">⚗️ Laboratorio</button>
+      <button class="pillbtn hide-sm" data-nav="quiz">🎲 Quiz</button>
+      <button class="pillbtn" data-nav="coleccion">🎒 Mi colección<span class="badge-count" id="collBadge">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ EXPLORAR ============ -->
+  <section id="view-explorar">
+    <div class="hero">
+      <h1>Descubre los minerales<br>que forman <em>la Tierra</em> 🌍</h1>
+      <p>Explora fichas técnicas de mineralogía y geología: cristalografía, peso específico, clivaje, propiedades ópticas, génesis y paragénesis. Identifica en campo y en laboratorio, y guarda tu colección.</p>
+      <form class="searchbar" id="searchForm">
+        <input id="searchInput" type="search" placeholder="Busca: cuarzo, pirita, amatista…" aria-label="Buscar mineral">
+      </form>
+      <div class="hero-chips">
+        <button type="button" data-quick="amatista">💜 Amatista</button>
+        <button type="button" data-quick="pirita">✨ Pirita «oro de tontos»</button>
+        <button type="button" data-quick="oro">🪙 Oro</button>
+        <button type="button" data-quick="ecuador">🇪🇨 Ver minerales de Ecuador</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statMinerales">20</b><span>Minerales</span></div>
+        <div class="stat"><b>10</b><span>En escala de Mohs</span></div>
+        <div class="stat"><b id="statColl">0</b><span>En tu colección</span></div>
+      </div>
+      <div class="hero-crystals" aria-hidden="true">
+        <div class="hc" style="width:44px;height:80px;background:linear-gradient(160deg,#c9a7eb,#6d3fc0)"></div>
+        <div class="hc" style="width:58px;height:104px;background:linear-gradient(160deg,#f3d27a,#a8791a)"></div>
+        <div class="hc" style="width:38px;height:68px;background:linear-gradient(160deg,#9fe8d8,#2b8a78)"></div>
+      </div>
+    </div>
+
+    <div id="detailHost"></div>
+
+    <div class="section-title"><h2>Explorar minerales</h2><span id="resultCount"></span></div>
+    <p class="note-sm" style="margin:-6px 0 12px">📚 Base de datos ampliada: minerales formadores de rocas, menas, gemas e industriales (118). La IMA reconoce ~5.900 especies en el mundo; aquí priorizamos las determinables con herramientas de campo y laboratorio básico, agrupadas por clase de Strunz/Dana.</p>
+    <div class="filters" id="groupFilters" role="group" aria-label="Filtrar por grupo"></div>
+    <div class="filters" style="margin-top:-8px">
+      <div class="selects" style="margin-left:0">
+        <select id="colorFilter" aria-label="Filtrar por color"><option value="">🎨 Todos los colores</option></select>
+        <select id="sortSelect" aria-label="Ordenar">
+          <option value="nombre">Orden: A – Z</option>
+          <option value="dureza-desc">Más duros primero</option>
+          <option value="dureza-asc">Más blandos primero</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="mineralGrid"></div>
+    <div class="empty-note hidden" id="noResults">🔍 No encontramos minerales con ese filtro.<br>Prueba con otro nombre o limpia los filtros.</div>
+
+    <div class="ecuador" id="ecuador">
+      <h2>🇪🇨 Minerales en Ecuador</h2>
+      <p>Ecuador es un país de cordilleras y volcanes: su geología esconde cuarzo, azufre volcánico, pirita y vetas de oro y cobre. Toca una ficha para verla en detalle.</p>
+      <div class="ec-grid" id="ecuadorGrid"></div>
+    </div>
+
+    <div class="section-title"><h2>🧭 Aprende en 1 minuto</h2></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <div class="card" style="cursor:default"><div class="card-body"><h3>Escala de Mohs</h3><p style="-webkit-line-clamp:none">Del 1 (talco, se raya con la uña) al 10 (diamante, solo lo raya otro diamante). Una regla simple: uña ≈ 2.5 · moneda de cobre ≈ 3 · cuchillo ≈ 5.5 · cuarzo ≈ 7.</p></div></div>
+      <div class="card" style="cursor:default"><div class="card-body"><h3>Raya vs. color</h3><p style="-webkit-line-clamp:none">Muchos minerales cambian de color, pero al rayarlos sobre porcelana blanca dejan siempre la misma raya. Es la pista más confiable para identificarlos.</p></div></div>
+      <div class="card" style="cursor:default"><div class="card-body"><h3>Sistema cristalino</h3><p style="-webkit-line-clamp:none">Cúbicos (como la sal), hexagonales (como el cuarzo) o prismáticos: la forma del cristal es la firma de cómo se ordenó la materia al nacer.</p></div></div>
+    </div>
+  </section>
+
+  <!-- ============ IDENTIFICAR ============ -->
+  <section id="view-identificar" class="hidden">
+    <div class="panel">
+      <h2>🔎 Identificar un mineral</h2>
+      <p class="sub">Dos caminos. <b>1)</b> Sube una foto y estimamos su color dominante. <b>2)</b> Responde las pistas de geólogo. Combinamos todo y te damos los candidatos más probables — siempre verifica con la raya y la dureza antes de concluir.</p>
+      <div class="steps">
+        <div class="step">
+          <label>📸 Foto del mineral<small>Analizamos el color promedio de la imagen (sin enviarla a ningún servidor: todo ocurre en tu teléfono).</small></label>
+          <div class="dropzone" id="dropzone">
+            <div id="dropEmpty">Arrastra una foto aquí o<br>
+              <label class="btn btn-primary" style="display:inline-block;margin-top:10px" for="photoInput">Elegir foto</label>
+              <input type="file" id="photoInput" accept="image/*" class="hidden">
+            </div>
+            <div id="dropPreview" class="hidden">
+              <img id="photoPreview" alt="Foto del mineral cargada">
+              <div>Color dominante estimado: <b id="domColorName">—</b> <span class="swatch" id="domSwatch"></span></div>
+              <button class="btn btn-ghost" id="photoReset" style="margin-top:10px;padding:8px 16px">Quitar foto</button>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <label>🎨 Color principal<small>El color que más se ve a simple vista.</small></label>
+          <div class="choice-row" id="colorChoices"></div>
+        </div>
+        <div class="step">
+          <label>💪 Dureza aproximada<small>¿Lo raya la uña? ¿Una moneda? ¿Nada lo raya?</small></label>
+          <div class="choice-row" id="hardChoices">
+            <button type="button" class="choice" data-v="blando">Blando (uña lo raya)</button>
+            <button type="button" class="choice" data-v="medio">Medio (moneda lo raya)</button>
+            <button type="button" class="choice" data-v="duro">Duro (raya el vidrio)</button>
+          </div>
+        </div>
+        <div class="step">
+          <label>✨ Brillo<small>Cómo refleja la luz su superficie.</small></label>
+          <div class="choice-row" id="shineChoices">
+            <button type="button" class="choice" data-v="metalico">Metálico</button>
+            <button type="button" class="choice" data-v="vitreo">Vítreo (como vidrio)</button>
+            <button type="button" class="choice" data-v="nacarado">Nacarado / sedoso</button>
+            <button type="button" class="choice" data-v="terroso">Terroso / mate</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+        <button class="btn btn-primary" id="identifyBtn">🔎 Identificar</button>
+        <button class="btn btn-ghost" id="identifyReset">Limpiar</button>
+      </div>
+      <div id="identifyResults"></div>
+    </div>
+  </section>
+
+  <!-- ============ COLECCIÓN ============ -->
+  <section id="view-coleccion" class="hidden">
+    <div class="panel">
+      <h2>🎒 Mi colección</h2>
+      <p class="sub">Tu colección se guarda en este dispositivo (no necesitas cuenta). Agrega minerales que encuentres, anota dónde los conseguiste y lleva la cuenta de tus especies.</p>
+      <div class="stats" style="color:var(--ink)">
+        <div class="stat"><b style="color:var(--copper)" id="collSpecies">0</b><span style="color:var(--muted)">Especies</span></div>
+        <div class="stat"><b style="color:var(--copper)" id="collPieces">0</b><span style="color:var(--muted)">Ejemplares</span></div>
+        <div class="stat"><b style="color:var(--copper)" id="collQuiz">0</b><span style="color:var(--muted)">Aciertos en quiz</span></div>
+      </div>
+      <div class="coll-grid" id="collList" style="margin-top:18px"></div>
+      <div class="empty-note hidden" id="collEmpty">🎒 Tu mochila está vacía… todavía.<br>Ve a <b>Explorar</b>, abre un mineral y pulsa «Agregar a mi colección».</div>
+      <form class="add-form" id="addForm">
+        <select id="addMineral" required aria-label="Mineral a agregar"></select>
+        <input id="addOrigin" type="text" placeholder="Origen (ej. río, feria, regalo)">
+        <input id="addNote" type="text" placeholder="Nota (ej. cristal favorito)">
+        <button class="btn btn-primary" type="submit">+ Agregar</button>
+      </form>
+      <div style="margin-top:14px"><button class="btn btn-ghost" id="exportBtn">⬇ Exportar colección (.txt)</button></div>
+    </div>
+  </section>
+
+  <!-- ============ ROCAS ============ -->
+  <section id="view-rocas" class="hidden">
+    <div class="hero" style="margin-bottom:18px">
+      <h1>Rocas: la historia<br>de <em>la corteza</em> 🪨</h1>
+      <p>Ígneas, sedimentarias y metamórficas: clasifícalas por textura y composición, sigue el ciclo de las rocas y aprende a leer en cada muestra el proceso que la formó — magma, sedimento o transformación bajo presión y calor.</p>
+      <form class="searchbar" id="rockSearchForm">
+        <input id="rockSearchInput" type="search" placeholder="Busca una roca: basalto, arenisca, gneis…" aria-label="Buscar roca">
+      </form>
+      <div class="stats">
+        <div class="stat"><b id="rockStatTotal">26</b><span>Rocas</span></div>
+        <div class="stat"><b>3</b><span>Grandes familias</span></div>
+        <div class="stat"><b>4.540 Ma</b><span>Historia de la Tierra</span></div>
+      </div>
+    </div>
+    <div id="rockDetailHost"></div>
+    <div class="section-title"><h2>Explorar rocas</h2><span id="rockCount"></span></div>
+    <div class="filters" id="rockFilters" role="group" aria-label="Filtrar por tipo de roca"></div>
+    <div class="grid" id="rockGrid"></div>
+    <div class="empty-note hidden" id="rockNoResults">🔍 No encontramos rocas con ese filtro. Prueba con otro nombre o cambia la familia.</div>
+    <div class="panel" style="margin-top:22px">
+      <h2>🔄 El ciclo de las rocas</h2>
+      <p class="sub">Nada en la corteza es para siempre: el magma se enfría y forma rocas ígneas; la erosión las convierte en sedimentos; el entierro las litifica en sedimentarias; el calor y la presión las transforman en metamórficas; y la fusión profunda reinicia el ciclo. Toca cada etapa.</p>
+      <div class="cycle-flow" id="cycleFlow"></div>
+      <div id="cycleInfo"></div>
+    </div>
+    <div class="lab-grid" style="margin-top:18px">
+      <div class="panel">
+        <h2>🌿 Clave de campo para rocas</h2>
+        <p class="sub">Observa textura (¿cristales, clastos o foliación?), tamaño de grano y comportamiento al HCl. Responde y llegamos a la roca más probable.</p>
+        <div id="rockClaveBox"></div>
+      </div>
+      <div class="panel">
+        <h2>🎲 Desafío: ¿qué familia es?</h2>
+        <p class="sub">Te damos las pistas técnicas de una roca misteriosa. Tú decides si es ígnea, sedimentaria o metamórfica.</p>
+        <div class="quiz-score" id="rockQuizScore">Puntaje: 0</div>
+        <div id="rockQuizClue" style="background:#f8f4e9;border:1px solid var(--line);border-radius:14px;padding:15px;line-height:1.6;color:var(--ink2);margin-top:10px"></div>
+        <div class="quiz-opts" id="rockQuizOpts" style="margin-top:14px">
+          <button type="button" data-rq="Ignea">🔥 Ígnea</button>
+          <button type="button" data-rq="Sedimentaria">🌊 Sedimentaria</button>
+          <button type="button" data-rq="Metamorfica">♨️ Metamórfica</button>
+        </div>
+        <div class="feedback" id="rockQuizFeedback"></div>
+        <button class="btn btn-primary hidden" id="rockQuizNext">Siguiente roca →</button>
+      </div>
+    </div>
+    <div class="ecuador">
+      <h2>🇪🇨 Rocas del Ecuador</h2>
+      <p>El Ecuador es un laboratorio geológico natural: el arco volcánico de la Cordillera Occidental y el eje volcánico andino aportan <b>andesitas, basaltos y riolitas</b>; las cuencas sedimentarias costeras y amazónicas guardan <b>areniscas, lutitas y calizas</b>; y el Complejo Metamórfico de la Cordillera Real (El Oro, Azuay, Zamora) expone <b>esquistos, gneises y anfibolitas</b> formados en la subducción. Toca una ficha para verla.</p>
+      <div class="ec-grid" id="ecuadorRocks"></div>
+    </div>
+  </section>
+
+  <!-- ============ LABORATORIO ============ -->
+  <section id="view-lab" class="hidden">
+    <div class="panel">
+      <h2>⚗️ Laboratorio geológico</h2>
+      <p class="sub">Herramientas técnicas de mineralogía determinativa: densidad por el principio de Arquímedes, clave dicotómica de campo, escala de Mohs interactiva y comparación de propiedades ópticas y físicas. Los valores son rangos referenciales de literatura (Strunz / Dana / tablas de propiedades ópticas).</p>
+      <div class="lab-grid">
+        <div>
+          <h3 style="margin-top:0">⚖️ Densidad — método de Arquímedes</h3>
+          <p style="color:var(--ink2);line-height:1.55;font-size:14px;margin-top:0">Pesa la muestra al aire y suspendida en agua (con hilo fino). La densidad sale de: <b>ρ = masa<sub>aire</sub> / (masa<sub>aire</sub> − masa<sub>agua</sub>) × 1.00</b> (agua a ~20 °C).</p>
+          <div class="numrow">
+            <label>Masa al aire (g)<input id="dAir" type="number" step="0.01" min="0" placeholder="ej. 26.5"></label>
+            <label>Masa en agua (g)<input id="dWater" type="number" step="0.01" min="0" placeholder="ej. 16.5"></label>
+          </div>
+          <button class="btn btn-primary" id="densityBtn" style="margin-top:14px">Calcular densidad</button>
+          <div id="densityResult"></div>
+          <p class="note-sm">La densidad es una de las propiedades más diagnósticas: la galena (≈7.6) se siente «pesadilla» en la mano frente al cuarzo (2.65) del mismo tamaño.</p>
+        </div>
+        <div>
+          <h3 style="margin-top:0">🌿 Clave dicotómica de identificación</h3>
+          <p style="color:var(--ink2);line-height:1.55;font-size:14px;margin-top:0">El método clásico de campo: una serie de preguntas sí/no sobre raya, brillo, dureza, reacción al HCl y magnetismo.</p>
+          <div id="claveBox"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>💪 Escala de Mohs interactiva</h2>
+      <p class="sub">Cada mineral de referencia raya a todos los que están por debajo de él. Toca un grado para ver qué rayaría y qué lo rayaría a él. Recuerda: dureza ≠ tenacidad — el diamante (10) es el más duro, pero su clivaje octaédrico perfecto lo hace frágil a un golpe mal dado.</p>
+      <div class="mohs-scale" id="mohsScale"></div>
+      <div id="mohsInfo" class="empty-note" style="text-align:left"></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>🔬 Comparador técnico</h2>
+      <p class="sub">Selecciona dos minerales y compara lado a lado: clasificación, peso específico, clivaje, índice de refracción, birrefringencia, sistema óptico y génesis. Ideal para parejas que se confunden en el campo (pirita vs. oro, calcita vs. cuarzo…).</p>
+      <div class="numrow">
+        <label>Mineral A<select id="compA" style="width:100%;margin-top:5px;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff"></select></label>
+        <label>Mineral B<select id="compB" style="width:100%;margin-top:5px;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff"></select></label>
+      </div>
+      <button class="btn btn-primary" id="compBtn" style="margin-top:14px">Comparar</button>
+      <div id="compResult"></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>🔭 Óptica mineral: lo que ves en la lámina delgada</h2>
+      <p class="sub">Bajo el microscopio petrográfico, con luz polarizada cruzada, los minerales se distinguen por su <b>birrefringencia</b> (colores de interferencia: el cuarzo muestra grises de primer orden, la calcita colores altos «pastel»), su <b>ángulo de extinción</b>, el <b>pleocroísmo</b> (cambio de color al girar la platina: fuerte en la turmalina y la hornblenda) y la presencia de <b>maclas</b> (como las polisintéticas de la plagioclasa o las «en punta de flecha» del yeso). El <b>índice de refracción</b> se mide con líquidos calibrados o el refractómetro, y el <b>signo óptico</b> indica si el eje rápido es el extraordinario (uniaxial −, como el cuarzo) o el ordinario (uniaxial +, como el yeso; la fluorita, por ser cúbica e isótropa, no tiene birrefringencia).</p>
+      <p class="sub" style="margin-bottom:0">Conceptos clave de la ficha técnica: <b>clivaje</b> = planos de debilidad cristalográfica (romboédrico en calcita, octaédrico en fluorita y diamante, basal en micas); <b>exfoliación</b> en láminas flexibles de la mica; <b>hábito</b> = forma externa del cristal; <b>paragénesis</b> = asociación con otros minerales en el mismo yacimiento; <b>solución sólida</b> = sustitución gradual de un elemento por otro en la red (serie del olivino: forsterita Mg₂SiO₄ ↔ fayalita Fe₂SiO₄, con densidad variable de 3.2 a 4.4).</p>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="view-quiz" class="hidden">
+    <div class="panel quiz-box">
+      <div class="quiz-score" id="quizScore">Puntaje: 0 · Racha: 0 🔥</div>
+      <h2 style="margin-top:8px">🎲 ¿Qué mineral es?</h2>
+      <p class="sub" style="margin-bottom:0">Mira el cristal y la pista. Elige la respuesta correcta.</p>
+      <div class="quiz-crystal"><div class="crystal c1" id="quizCrystal"></div></div>
+      <p id="quizHint" style="color:var(--ink2);max-width:520px;margin:0 auto;line-height:1.55"></p>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="feedback" id="quizFeedback"></div>
+      <button class="btn btn-primary hidden" id="quizNext">Siguiente →</button>
+    </div>
+  </section>
+
+  <footer>Hecho con ⛏️ para curiosos de la Tierra · Las identificaciones son orientativas: confirma siempre con raya, dureza y, si puedes, con un geólogo.<br>Tu colección se guarda solo en este dispositivo.</footer>
+</main>
+
+<nav class="bottomnav" aria-label="Navegación principal">
+  <button data-nav="explorar" class="on"><span class="ic">◆</span>Explorar</button>
+  <button data-nav="identificar"><span class="ic">🔎</span>Identificar</button>
+  <button data-nav="rocas"><span class="ic">🪨</span>Rocas</button>
+  <button data-nav="coleccion"><span class="ic">🎒</span>Colección</button>
+  <button data-nav="lab"><span class="ic">⚗️</span>Lab</button>
+  <button data-nav="quiz"><span class="ic">🎲</span>Quiz</button>
+</nav>
+
+<script>
+/* ================= DATOS ================= */
+const MINERALS = [
+ {id:"cuarzo",nombre:"Cuarzo",formula:"SiO₂",grupo:"Silicatos",sistema:"Trigonal",dureza:7,color:"Incoloro",colorFam:"blanco",raya:"Blanca",brillo:"Vítreo",c1:"#eef2f2",c2:"#9fb4b4",rareza:"Común",desc:"El mineral más abundante de la corteza terrestre. Forma cristales hexagonales de seis caras muy característicos.",dato:"El cuarzo es piezoeléctrico: al apretarlo genera electricidad. Por eso vibra dentro de relojes y celulares.",ecuador:false},
+ {id:"amatista",nombre:"Amatista",formula:"SiO₂",grupo:"Silicatos",sistema:"Trigonal",dureza:7,color:"Violeta",colorFam:"violeta",raya:"Blanca",brillo:"Vítreo",c1:"#c9a7eb",c2:"#6d3fc0",rareza:"Común",desc:"La variedad violeta del cuarzo. Su color viene de trazas de hierro y de la radiación natural de las rocas.",dato:"Los griegos creían que usar amatista prevenía la embriaguez: de ahí su nombre, «no ebrio».",ecuador:true},
+ {id:"cuarzo-rosa",nombre:"Cuarzo rosa",formula:"SiO₂",grupo:"Silicatos",sistema:"Trigonal",dureza:7,color:"Rosa",colorFam:"rosa",raya:"Blanca",brillo:"Vítreo",c1:"#f6c3d3",c2:"#d16a8f",rareza:"Común",desc:"Cuarzo teñido de rosa por trazas de titanio. Casi nunca forma cristales grandes: suele venir en masas.",dato:"Es uno de los minerales más regalados del mundo, asociado al cariño y la calma.",ecuador:false},
+ {id:"calcita",nombre:"Calcita",formula:"CaCO₃",grupo:"Carbonatos",sistema:"Trigonal",dureza:3,color:"Incoloro / miel",colorFam:"blanco",raya:"Blanca",brillo:"Vítreo",c1:"#f3e2b3",c2:"#b08c3e",rareza:"Muy común",desc:"Forma la caliza y el mármol. Burbujea al tocarla con ácido (o vinagre caliente) y se raya fácil con una moneda.",dato:"Algunos cristales de calcita duplican la imagen al mirar a través de ellos: se usan en óptica.",ecuador:true},
+ {id:"fluorita",nombre:"Fluorita",formula:"CaF₂",grupo:"Haluros",sistema:"Cúbico",dureza:4,color:"Verde / violeta",colorFam:"verde",raya:"Blanca",brillo:"Vítreo",c1:"#7fe3b1",c2:"#1e7a5a",rareza:"Común",desc:"Cristales cúbicos perfectos en verde, violeta o amarillo. Fluoresce bajo luz ultravioleta: ¡brilla en la oscuridad!",dato:"De la fluorita se obtiene el flúor para la pasta de dientes. Su nombre viene de «fluir».",ecuador:false},
+ {id:"pirita",nombre:"Pirita",formula:"FeS₂",grupo:"Sulfuros",sistema:"Cúbico",dureza:6.5,color:"Dorado metálico",colorFam:"amarillo",raya:"Negra verdosa",brillo:"Metálico",c1:"#f3d27a",c2:"#a8791a",rareza:"Muy común",desc:"Cubos dorados perfectos con brillo metálico. Es el famoso «oro de tontos» de los buscadores de oro.",dato:"Al golpear pirita con pedernal saltan chispas: nuestros antepasados encendían fuego con ella.",ecuador:true},
+ {id:"galena",nombre:"Galena",formula:"PbS",grupo:"Sulfuros",sistema:"Cúbico",dureza:2.5,color:"Gris plomo",colorFam:"gris",raya:"Gris plomiza",brillo:"Metálico",c1:"#b9c4cc",c2:"#5d6b74",rareza:"Común",desc:"El mineral de plomo más importante. Muy pesada para su tamaño y con cubos de brillo metálico plateado.",dato:"La galena se usaba como kohl (delineador) en el Antiguo Egipto hace 4.000 años.",ecuador:false},
+ {id:"hematita",nombre:"Hematita",formula:"Fe₂O₃",grupo:"Óxidos",sistema:"Trigonal",dureza:6,color:"Gris / rojo",colorFam:"rojo",raya:"Roja",brillo:"Metálico",c1:"#b0503c",c2:"#5e2418",rareza:"Muy común",desc:"Principal mena de hierro. Su raya roja es inconfundible: de ahí su nombre, del griego «sangre».",dato:"Marte es rojo por polvo de hematita. Los rovers de la NASA la han encontrado en el planeta rojo.",ecuador:true},
+ {id:"magnetita",nombre:"Magnetita",formula:"Fe₃O₄",grupo:"Óxidos",sistema:"Cúbico",dureza:6,color:"Negro",colorFam:"negro",raya:"Negra",brillo:"Metálico",c1:"#6b7280",c2:"#23272e",rareza:"Común",desc:"El mineral más magnético que existe: atrae imanes y la brújula lo señala. Es mena de hierro desde la antigüedad.",dato:"Unas bacterias usan cristales de magnetita como brújula interna para orientarse.",ecuador:false},
+ {id:"azurita",nombre:"Azurita",formula:"Cu₃(CO₃)₂(OH)₂",grupo:"Carbonatos",sistema:"Monoclínico",dureza:3.5,color:"Azul intenso",colorFam:"azul",raya:"Azul celeste",brillo:"Vítreo",c1:"#4f9be0",c2:"#17457e",rareza:"Poco común",desc:"Un azul tan profundo que durante siglos fue el pigmento de los pintores como «azul montaña».",dato:"La azurita suele aparecer junto a la malaquita verde, como si el cobre pintara la roca.",ecuador:false},
+ {id:"malaquita",nombre:"Malaquita",formula:"Cu₂CO₃(OH)₂",grupo:"Carbonatos",sistema:"Monoclínico",dureza:3.5,color:"Verde",colorFam:"verde",raya:"Verde pálida",brillo:"Sedoso",c1:"#5fd08a",c2:"#17663f",rareza:"Poco común",desc:"Verde vibrante con bandas que parecen remolinos. Fue el maquillaje de ojo de los faraones egipcios.",dato:"Grandes paneles del Hermitage de San Petersburgo están revestidos de malaquita.",ecuador:false},
+ {id:"oro",nombre:"Oro",formula:"Au",grupo:"Elemento nativo",sistema:"Cúbico",dureza:2.5,color:"Amarillo metálico",colorFam:"amarillo",raya:"Dorado",brillo:"Metálico",c1:"#ffe08a",c2:"#c99312",rareza:"Raro",desc:"El metal precioso por excelencia. No se oxida jamás y es tan blando que se puede deformar con los dientes.",dato:"Todo el oro de la Tierra cabría en un cubo de unos 25 metros de lado: es rarísimo.",ecuador:true},
+ {id:"plata",nombre:"Plata",formula:"Ag",grupo:"Elemento nativo",sistema:"Cúbico",dureza:2.7,color:"Blanco plateado",colorFam:"gris",raya:"Blanca metálica",brillo:"Metálico",c1:"#eef1f4",c2:"#93a1ad",rareza:"Raro",desc:"Brillo espejo perfecto. Con el aire se oscurece (se «empaña»), pero pulida vuelve a brillar.",dato:"La plata es el mejor conductor de electricidad de todos los metales.",ecuador:true},
+ {id:"azufre",nombre:"Azufre",formula:"S",grupo:"Elemento nativo",sistema:"Ortorrómbico",dureza:2.5,color:"Amarillo",colorFam:"amarillo",raya:"Amarilla pálida",brillo:"Grasoso",c1:"#ffe45e",c2:"#d9a400",rareza:"Común",desc:"Cristales amarillos de olor a huevo podrido junto a volcanes y aguas termales. Arde con llama azul.",dato:"El azufre volcánico de los Andes ecuatorianos tiñe de amarillo las zonas cercanas a las fumarolas.",ecuador:true},
+ {id:"yeso",nombre:"Yeso",formula:"CaSO₄·2H₂O",grupo:"Sulfatos",sistema:"Monoclínico",dureza:2,color:"Blanco",colorFam:"blanco",raya:"Blanca",brillo:"Nacarado",c1:"#f7f3e8",c2:"#cfc3a5",rareza:"Muy común",desc:"Tan blando que lo raya la uña. Con agua se convierte en la pasta de construcción y vendaje más famosa.",dato:"Las dunas de White Sands (EE. UU.) son yeso puro: cientos de km² de arena blanca.",ecuador:false},
+ {id:"halita",nombre:"Halita (sal gema)",formula:"NaCl",grupo:"Haluros",sistema:"Cúbico",dureza:2.5,color:"Incoloro / blanco",colorFam:"blanco",raya:"Blanca",brillo:"Vítreo",c1:"#ffffff",c2:"#b9cdd6",rareza:"Muy común",desc:"Sal de mesa en forma de cristal. En las salinas forma cubos perfectos que crecen capa sobre capa.",dato:"En la Antigüedad la sal valía tanto que de ella viene la palabra «salario».",ecuador:false},
+ {id:"olivino",nombre:"Olivino",formula:"(Mg,Fe)₂SiO₄",grupo:"Silicatos",sistema:"Ortorrómbico",dureza:6.5,color:"Verde oliva",colorFam:"verde",raya:"Blanca",brillo:"Vítreo",c1:"#b5c46a",c2:"#5d6d23",rareza:"Común",desc:"Verde oliva del interior de la Tierra. Es el mineral principal del manto y cae del cielo en meteoritos.",dato:"En Hawái hay playas de arena verde hechas de olivino triturado por las olas.",ecuador:false},
+ {id:"mica",nombre:"Mica (moscovita)",formula:"KAl₂(AlSi₃O₁₀)",grupo:"Silicatos",sistema:"Monoclínico",dureza:2.5,color:"Plateado / dorado",colorFam:"amarillo",raya:"Blanca",brillo:"Nacarado",c1:"#e8d9a8",c2:"#9a7f3a",rareza:"Muy común",desc:"Se separa en láminas transparentes como papel de seda. Brilla al sol en las rocas de la playa.",dato:"Las ventanas de mica se usaron en estufas y linternas porque aguantan el calor.",ecuador:false},
+ {id:"topacio",nombre:"Topacio",formula:"Al₂SiO₄(F,OH)₂",grupo:"Silicatos",sistema:"Ortorrómbico",dureza:8,color:"Celeste / incoloro",colorFam:"azul",raya:"Blanca",brillo:"Vítreo",c1:"#a5d8f0",c2:"#3d7fae",rareza:"Poco común",desc:"Gema dura y brillante. El topacio azul comercial casi siempre fue incoloro y se tiñe en laboratorio.",dato:"Es el mineral nacimiento de noviembre y uno de los más duros de la escala de Mohs.",ecuador:false},
+ {id:"diamante",nombre:"Diamante",formula:"C",grupo:"Elemento nativo",sistema:"Cúbico",dureza:10,color:"Incoloro",colorFam:"blanco",raya:"— (nadie lo raya)",brillo:"Adamantino",c1:"#ffffff",c2:"#aebfd0",rareza:"Muy raro",desc:"Carbono puro cristalizado a 150 km de profundidad. El material natural más duro que existe.",dato:"Un diamante puede tener 3.000 millones de años: es más viejo que la mayoría de las montañas.",ecuador:false},
+ {id:"turmalina-negra",nombre:"Turmalina negra",formula:"(Na,Ca)(Li,Al)FeSi₆O₁₈",grupo:"Silicatos",sistema:"Trigonal",dureza:7,color:"Negro",colorFam:"negro",raya:"Blanca",brillo:"Vítreo",c1:"#4a4a55",c2:"#14141a",rareza:"Común",desc:"Prismas negros estriados de brillo vítreo. Es de las favoritas de los coleccionistas principiantes.",dato:"Al calentarla, la turmalina se carga de electricidad estática y atrae polvo: los antiguos la llamaban «imán de ceniza».",ecuador:false},
+ {id:"rubi",nombre:"Rubí",formula:"Al₂O₃ (corindón)",grupo:"Óxidos",sistema:"Trigonal",dureza:9,color:"Rojo",colorFam:"rojo",raya:"Blanca",brillo:"Vítreo",c1:"#f0647a",c2:"#9c1228",rareza:"Raro",desc:"Corindón rojo por cromo. Solo hay dos gemas con dureza 9: el rubí y el zafiro (el mismo mineral en otros colores).",dato:"El rubí fluoresce rojo bajo luz ultravioleta, propiedad que se usa para autentificar joyas.",ecuador:false}
+];
+
+/* ===== BASE AMPLIADA: [id,nombre,fórmula,grupo,sistema,dureza,color,fam,raya,brillo,c1,c2,rareza,ecuador,desc,dato] ===== */
+const EXTRA=[
+["albita","Albita","NaAlSi₃O₈","Silicatos","Triclínico",6,"Blanco / incoloro","blanco","Blanca","Vítreo","#f4f1e6","#b9bfae","Común",0,"Miembro sódico extremo de las plagioclasas; forma pegmatitas y evita el color por Fe. Endmember de la serie albita-anortita.","Las plagioclasas son los minerales más abundantes de la corteza: la albita pura es el extremo Na de esa serie infinita."],
+["ortoclasa","Ortoclasa","KAlSi₃O₈","Silicatos","Monoclínico",6,"Rosa / crema","rosa","Blanca","Nacarado","#eec9b8","#b07a63","Muy común",0,"Feldespato potásico típico de granitos y sienitas; su escisión a 90° la distingue de la plagioclasa (maclas en rejilla).","Su nombre significa «fractura recta»: se parte en ángulos rectos, pista de campo clásica frente a la plagioclasa."],
+["microclina","Microclina (amazonita)","KAlSi₃O₈","Silicatos","Triclínico",6,"Verde azulado (amazonita)","verde","Blanca","Vítreo","#7fd4c1","#2e8a76","Común",0,"Variedad verde-azulada (amazonita) buscada en gemas; el resto es feldespato potásico de pegmatitas con macla en rejilla tartan.","La amazonita debe su color a Pb²⁺/centros de color inducidos por radiación: sin radiar, el mineral sería incoloro."],
+["anortita","Anortita","CaAl₂Si₂O₈","Silicatos","Triclínico",6,"Blanco / gris","blanco","Blanca","Vítreo","#eef0ea","#a9b2ac","Común",0,"Extremo cálcico de las plagioclasas, típico de gabros y anortositas; rara pura en la naturaleza por zonado.","Entre albita (Na) y anortita (Ca) hay solución sólida completa: casi toda plagioclasa natural es intermedia (oligoclasa, andesina, labradorita…)."],
+["labradorita","Labradorita","(Ca,Na)(Al,Si)₄O₈","Silicatos","Triclínico",6,"Gris con iridiscencia","gris","Blanca","Nacarado","#9fb4c4","#3d5a74","Común",1,"Plagioclasa intermedia famosa por su labradorescencia: destellos metálicos azules/verdes al girarla por exsolución lamelar.","El efecto se llama schiller: láminas nanométricas de exsolución difractan la luz como una red de difracción natural."],
+["augita","Augita (clinopiroxeno)","(Ca,Na)(Mg,Fe,Al)(Si,Al)₂O₆","Silicatos","Monoclínico",5.5,"Verde oscuro / negro","verde","Blanca verdosa","Vítreo","#5d7d52","#22301f","Muy común",1,"El piroxeno más común en basaltos y gabros; molécula química compleja con sustituciones Ca-Na-Mg-Fe-Al.","En lámina delgada la augita muestra dos clivajes a ~90° (casi cuadrados): la firma piroxénica frente al anfíbol de 120°."],
+["diopsido","Diópsido","CaMgSi₂O₆","Silicatos","Monoclínico",5.5,"Verde","verde","Blanca","Vítreo","#7fbf7a","#2e6b34","Común",0,"Clinopiroxeno de skarns y rocas máficas; variedades gemas transparentes verdes (cromo-diópsido).","El diópsido cromífero de kimberlitas es un mineral indicador de diamante: su presencia guía la exploración."],
+["enstatita","Enstatita (ortopiroxeno)","Mg₂Si₂O₆","Silicatos","Ortorrómbico",5.5,"Pardo / verde","amarillo","Blanca","Vítreo","#c9b18a","#6e5a35","Común",0,"Extremo magnésico de los ortopiroxenos, en peridotitas y meteoritos; su extremo Fe es la ferrosilita.","Los bronstitas muestran brillo metálico bronceado por exsoluciones: de ahí el nombre comercial «bronzita»."],
+["hornblenda","Hornblenda (anfíbol)","(Ca,Na)₂(Mg,Fe,Al)₅(Si,Al)₈O₂₂(OH)₂","Silicatos","Monoclínico",5.5,"Verde oscuro / negro","verde","Blanca","Vítreo","#4d6b52","#16241a","Muy común",1,"Anfíbol típico de dioritas, andesitas y anfibolitas; clivaje a 120°/60° que lo separa del piroxeno.","El ángulo entre clivajes (124° vs 87° del piroxeno) es la «huella» óptica de anfíbol vs piroxeno en roca."],
+["actinolita","Actinolita","Ca₂(Mg,Fe)₅Si₈O₂₂(OH)₂","Silicatos","Monoclínico",5.5,"Verde claro","verde","Blanca","Sedoso","#8fbf8a","#3d6b35","Común",0,"Anfíbol cálcico-magnésico de esquistos verdes; agregados fibrosos radiados en vetas.","Actinolita y tremolita forman la nefrita (jade): la variedad masiva verde de ambas es el «jade» histórico chino."],
+["tremolita","Tremolita","Ca₂Mg₅Si₈O₂₂(OH)₂","Silicatos","Monoclínico",5.5,"Blanco / gris","blanco","Blanca","Sedoso","#eef0e8","#a9b2a4","Común",0,"Extremo Mg de los anfíboles cálcicos, en mármoles dolomíticos y esquistos; incolora en lámina delgada.","La tremolita puede contener asbesto en hábito fibroso: por eso en el laboratorio se manipula con mascarilla si es fibrosa."],
+["glaucofano","Glaucofano (esquisto azul)","Na₂(Mg,Fe)₃Al₂Si₈O₂₂(OH)₂","Silicatos","Monoclínico",6,"Azul lavanda","azul","Blanca","Vítreo","#7a9fd4","#2c4a7a","Poco común",0,"Anfíbol sódico de alta P y baja T: mineral índice de zonas de subducción (facies esquisto azul).","Su presencia junto lawsonita y pumpellyíta delata que la roca estuvo a 15–25 km en una placa que se hunde fría."],
+["almandino","Almandino (granate)","Fe₃Al₂(SiO₄)₃","Silicatos","Cúbico",7,"Rojo / pardo","rojo","Blanca","Resinoso","#b0503c","#5e1a12","Común",1,"Granate de esquistos pelíticos, el más común; cristales dodecaédricos sin clivaje en matriz micácea.","Almandino, piropo, espessartina, grosularia, andradita y uvarovita forman el grupo del granate: misma estructura, distinta química."],
+["piropo","Piropo (granate)","Mg₃Al₂(SiO₄)₃","Silicatos","Cúbico",7,"Rojo sangre","rojo","Blanca","Vítreo","#d94f5c","#7a1420","Poco común",0,"Granate magnésico de peridotitas y kimberlitas; variedades color «sangre de pichón» como gema.","El piropo de kimberlita es otro mineral indicador de diamantes: su química registra el manto a >140 km."],
+["grosularia","Grosularia (granate)","Ca₃Al₂(SiO₄)₃","Silicatos","Cúbico",7,"Verde / amarillo / canela","verde","Blanca","Resinoso","#a8c46a","#5d6d23","Poco común",0,"Granate cálcico de skarns y mármoles; la variedad verde (tsavorita) es gema codiciada.","La tsavorita debe su verde intenso al V³⁺: sin vanadio sería el grosularia canela común de los skarns."],
+["vesuvianita","Vesuvianita (idocrusa)","Ca₁₀(Mg,Fe)₂Al₄(SiO₄)₅(Si₂O₇)₂(OH)₄","Silicatos","Tetragonal",6.5,"Verde / pardo","verde","Blanca","Vítreo","#8fa653","#4a5522","Poco común",0,"Silicato complejo de skarns calcáreos (caliza + intrusivo); cristales prismáticos estriados.","Descubierta en rocas del Vesubio expulsadas en erupciones: el volcán le dio nombre (idocrusa en alemán)."],
+["epidota","Epidota","Ca₂(Fe³⁺,Al)₃(SiO₄)(Si₂O₇)O(OH)","Silicatos","Monoclínico",6.5,"Verde pistacho","verde","Blanca","Vítreo","#a8c46a","#4d6b23","Común",0,"Mineral verde de alteración hidrotermal (propilitización) en andesitas; prismas estriados amarillo-verdosos.","Epidotización es la firma de fluidos en zonas de alteración de pórfidos cupríferos: los geólogos la mapean como vector al mineral."],
+["zoisita","Zoisita (tanzanita)","Ca₂Al₃(SiO₄)(Si₂O₇)O(OH)","Silicatos","Ortorrómbico",6.5,"Azul violeta (tanzanita)","violeta","Blanca","Vítreo","#7a8fd4","#2c3a7a","Poco común",0,"Silicato metamórfico cálcico; la variedad azul-violeta tanzanita (tricróica) es gema exclusiva de Tanzania.","La tanzanita cambia de azul a violeta a pardo según el eje de observación: pleocroísmo tricróico extremo."],
+["berilo","Berilo","Al₂Be₃Si₆O₁₈","Silicatos","Hexagonal",7.5,"Verde pálido / incoloro","verde","Blanca","Vítreo","#a8d8b8","#4d8a63","Poco común",0,"Ciclodable silicato de Be en pegmatitas; esmeralda (Cr/V) y aguamarina (Fe) son sus variedades gema.","El berilo común es casi incoloro: el color lo ponen trazas de Cr (esmeralda) o Fe²⁺/Fe³⁺ (aguamarina/heliodoro)."],
+["esmeralda","Esmeralda (berilo)","Al₂Be₃Si₆O₁₈:Cr,V","Silicatos","Hexagonal",7.5,"Verde intenso","verde","Blanca","Vítreo","#2ec27a","#0d5c34","Raro",0,"Variedad verde del berilo por Cr³⁺/V³⁺; inclusiones («jardín») típicas de gemas naturales.","Las esmeraldas de Muzo (Colombia) son las más famosas del mundo andino y vecinas geológicas del Ecuador."],
+["aguamarina","Aguamarina (berilo)","Al₂Be₃Si₆O₁₈:Fe","Silicatos","Hexagonal",7.5,"Azul verdoso pálido","azul","Blanca","Vítreo","#a5d8e8","#3d7fae","Poco común",0,"Berilo azul por Fe²⁺, de pegmatitas; cristales prismáticos hexagonales grandes.","El color azul celeste se realza con calentamiento suave que reduce Fe³⁺ a Fe²⁺: tratamiento clásico en gemología."],
+["zircon","Zircón","ZrSiO₄","Silicatos","Tetragonal",7.5,"Incoloro / pardo","amarillo","Blanca","Adamantino","#e8dcc0","#8a6d3a","Poco común",0,"Silicato de Zr ubicuo accesorio en granitos; mineral estrella de la geocronología U-Pb.","Los circones de Jack Hills (Australia) tienen 4.400 Ma: son los minerales terrestres más antiguos conocidos."],
+["titanita","Titanita (esfena)","CaTiSiO₅","Silicatos","Monoclínico",5.5,"Amarillo / pardo / verde","amarillo","Blanca","Adamantino","#d9b84a","#7a5a12","Poco común",0,"Accesorio de sienitas y metamórficas intermedias; también forma parte de skarns titaníferos.","La titanita concentra U y Th en cantidades útiles para datación U-Pb en rocas intermedias sin circón abundante."],
+["lazurita","Lazurita (lapislázuli)","(Na,Ca)₈(AlSiO₄)₆(S(SO₄,Cl))₂","Silicatos","Cúbico",5.5,"Azul intenso con pirita","azul","Azul pálido","Vítreo","#2c5fc4","#122c66","Poco común",0,"Tecto-silicato sódico portador de grupos S₃⁻ (el azul); el lapislázuli es su roca con pirita y calcita.","El azul del lapislázuli es de radicales azufre atrapados en la red: mismo cromóforo que en la sodalita azul."],
+["jadeita","Jadeíta","NaAlSi₂O₆","Silicatos","Monoclínico",6.5,"Verde esmeralda","verde","Blanca","Vítreo","#4fa86a","#14532d","Raro",0,"Piroxeno sódico de alta P (serpentinita–esquisto azul): el jade «imperial» de Myanmar y Guatemala.","La jadeíta se forma solo a alta presión en subducción somera: su tenacidad extrema hizo las herramientas de jade neolíticas."],
+["nefelina","Nefelina","(Na,K)AlSiO₄","Silicatos","Hexagonal",5.5,"Gris / blanco","blanco","Blanca","Grasoso","#d8d8ce","#8a8f84","Común",0,"Feldespatoide (sílice-deficiente) de sienitas nefelínicas y lavas alcalinas insaturadas.","Nefelina + cuarzo reaccionan a feldespato: por eso nunca coexisten en equilibrio en la misma roca."],
+["sodalita","Sodalita","Na₈Al₆Si₆O₂₄Cl₂","Silicatos","Cúbico",5.5,"Azul","azul","Blanca","Vítreo","#4f7fe0","#173a7e","Poco común",0,"Feldespatoide azul de sienitas alcalinas; cromóforo S₃⁻ como la lazurita.","La sodalita fluoresce naranja con UV por inclusiones y defectos: prueba gemológica clásica."],
+["analcima","Analcima (zeolita)","NaAlSi₂O₆·H₂O","Silicatos","Cúbico",5.5,"Blanco / incoloro","blanco","Blanca","Vítreo","#f4f1e6","#b9bfae","Común",0,"Zeolita cúbica de cavidades en basaltos y sedimentos salinos; trapezoedros incoloros.","Las zeolitas son tamices moleculares naturales: su red porosa con agua es la base de detergentes y filtros industriales."],
+["estilbita","Estilbita (zeolita)","CaAl₂Si₇O₁₈·7H₂O","Silicatos","Monoclínico",3.5,"Rosa / incoloro","rosa","Blanca","Nacarado","#f2c6d4","#c47a96","Común",0,"Zeolita laminar de cavidades basálticas (Deccan, India): haces en forma de moño («sheaf»).","Al calentarla se hincha y deshidrata sin fundirse (su nombre griego significa «brillar»): zeo = hervir, lithos = piedra."],
+["wollastonita","Wollastonita","CaSiO₃","Silicatos","Triclínico",4.5,"Blanco","blanco","Blanca","Sedoso","#f7f3e8","#cfc3a5","Poco común",0,"Inosilicato Ca de skarns (caliza + sílice a alta T): agujas blancas sedosas en calizas metamórficas.","La wollastonita industrial se usa en cerámica porque funde sin volátiles y refuerza la porcelana con agujas."],
+["cordierita","Cordierita","(Mg,Fe)₂Al₄Si₅O₁₈","Silicatos","Ortorrómbico",7,"Azul violeta","violeta","Blanca","Vítreo","#8a9fd4","#3d4a9c","Poco común",0,"Ciclosilicato de cornubianas (contacto pelítico) famoso por su pleocroísmo dicróico azul↔amarillo del zafiro de agua.","Los navegantes vikingos la usaban («piedra del sol») porque polariza la luz celeste y revela la posición del sol nublado."],
+["hemimorfita","Hemimorfita","Zn₄Si₂O₇(OH)₂·H₂O","Silicatos","Ortorrómbico",4.5,"Azul celeste","azul","Blanca","Vítreo","#a5d8f0","#3d7fae","Poco común",0,"Silicato de Zn de zona de oxidación de yacimientos de Zn; cristales botroidales azules tipo «calamina» importada.","Junto a smithsonita y cerusita marca la zona oxidada de depósitos Pb-Zn explotados desde la Antigüedad."],
+["citrino","Citrino (cuarzo)","SiO₂:Fe","Silicatos","Trigonal",7,"Amarillo","amarillo","Blanca","Vítreo","#f3d27a","#c99312","Común",0,"Variedad amarilla del cuarzo por Fe; la mayoría del «citrino» comercial es amatista calentada a 400–500 °C.","El citrino natural es rarísimo: casi todo el amarillo del mercado es amatista brasileña horneada hasta perder el violeta."],
+["calcedonia","Calcedonia / ágata (cuarzo)","SiO₂·nH₂O","Silicatos","Trigonal (micro)",6.5,"Bandeado multicolor","blanco","Blanca","Vítreo","#d8cfc0","#8a7a5c","Muy común",0,"Agregado microcristalino de cuarzo (± moganita) en geodas volcánicas; el ágata muestra bandas de crecimiento.","Las bandas del ágata son registros de fluidos silíceos episódicos: cada banda es un evento de precipitación en la geoda."],
+["opalo","Ópalo","SiO₂·nH₂O","Silicatos","Amorfo",5.5,"Blanco con juego de color","blanco","Blanca","Resinoso","#f4f1e6","#b9a86a","Poco común",0,"Sílice hidratada amorfa; el juego de color (opalescencia) viene de esferas de sílice ordenadas que difractan la luz.","El ópalo precioso se forma en ambientes sedimentarios someros (Australia): esferas de 150–350 nm = difracción de Bragg natural."],
+["jaspe","Jaspe (cuarzo)","SiO₂ (microcristalino)","Silicatos","Trigonal (micro)",6.5,"Rojo / pardo / verde","rojo","Blanca","Vítreo","#b0503c","#5e2418","Común",1,"Calcedonia opaca coloreada por Fe/arcillas: rocas silíceas en muchas secuencias sedimentarias y volcánicas.","El jaspe rojo bandeado (BIF) es hematita+chert metamorfoseado: el registro de los océanos primitivos oxigenados."],
+["distena","Distena (cianita)","Al₂SiO₅","Silicatos","Triclínico",4.5,"Azul","azul","Blanca","Nacarado","#7aaff0","#2c5aae","Poco común",1,"Polimorfo de alta P del Al₂SiO₅: láminas azules en esquistos; dureza variable 4.5 (||) a 7 (⊥) por su estructura.","La distena es el ejemplo escolar de «dureza anisotrópica»: el mismo cristal se raya distinto según la dirección."],
+["andalucita","Andalucita","Al₂SiO₅","Silicatos","Ortorrómbico",7.5,"Rosa / gris / rojo","rosa","Blanca","Vítreo","#e8b8b0","#a85a4d","Poco común",0,"Polimorfo de baja P del Al₂SiO₅ (contacto aureolas); variedad quiastolita con cruz negra de carbono.","La quiastolita muestra una cruz de grafito en sección que registra crecimiento cristalino rotando en matriz pelítica."],
+["talco","Talco (esteatita)","Mg₃Si₄O₁₀(OH)₂","Silicatos","Monoclínico",1,"Blanco verdoso","blanco","Blanca","Nacarado","#eef0e6","#a9bfa5","Muy común",0,"Filosilicato más blando de la escala (Mohs 1); en agregados forma jaboncillo y polvos industriales.","El talco puro es el grado 1 de Mohs: reference universal porque lo raya incluso la uña más blanda."],
+["clorita","Clorita (grupo)","(Mg,Fe,Al)₆(Si,Al)₄O₁₀(OH)₈","Silicatos","Monoclínico",2.5,"Verde","verde","Blanca verdosa","Nacarado","#7fae7a","#3d6b35","Muy común",1,"Filosilicato verde de esquistos verdes y alteración hidrotermal; láminas pseudohexagonales que dan el color esmeralda a rocas.","La clorita es el mineral índice de la facies esquistos verdes de bajo grado (junto a epidota, albita y actinolita)."],
+["serpentina","Serpentina (antigorita)","Mg₃Si₂O₅(OH)₄","Silicatos","Monoclínico",3.5,"Verde","verde","Blanca","Sedoso","#7fae7a","#2e5c2e","Común",1,"Mineral de serpentinización de peridotitas: matriz verde jabonosa de ofiolitas y melanges de subducción.","La serpentinización libera H₂ natural al oxidar Fe²⁺ a magnetita: interés actual en hidrógeno geológico (oro blanco)."],
+["corindon","Corindón","Al₂O₃","Óxidos","Trigonal",9,"Pardo / gris (común)","gris","Blanca","Adamantino","#c9bfa8","#7a6a45","Poco común",0,"En rocas es gris-pardo accesorio de sienitas y mármoles impuros; rubí y zafiro son sus variedades gema.","Solo Mohs 9: el corindón industrial es el abrasivo «esmeril» de muelas y lijas desde hace siglos."],
+["zafiro","Zafiro (corindón)","Al₂O₃:Ti,Fe","Silicatos","Trigonal",9,"Azul","azul","Blanca","Adamantino","#4f7fe0","#173a8a","Raro",0,"Corindón azul por Ti⁴⁺+Fe²⁺ (intervalencia); basalto xenocrísticos en Australia son fuente clásica.","El azul del zafiro es transferencia de carga Fe²⁺–Ti⁴⁺: sin Ti, el mismo cristal sería incoloro (leucosafiro)."],
+["espinela","Espinela","MgAl₂O₄","Silicatos","Cúbico",8,"Rojo / azul / verde","rojo","Blanca","Vítreo","#d94f5c","#7a1420","Raro",0,"Óxido de la estructura espinela (óptima para magnetita y cromita) en mármoles y kimberlitas; roja = balass ruby.","La espinela roja histórica («rubí del Príncipe Negro») era espinela: nadie la distinguió del rubí hasta el s. XVIII."],
+["casiterita","Casiterita","SnO₂","Óxidos","Tetragonal",6.5,"Pardo oscuro / negro","negro","Blanca parduzca","Adamantino","#8a7350","#3d2c14","Poco común",0,"Principal mena de estaño en pegmatitas y greisen; cristales «pico de estaño» con maclas en V.","Es de los minerales más pesados en la mano sin ser metálico (PE ~7): la prueba de campo del buscador de estaño."],
+["rutilo","Rutilo","TiO₂","Óxidos","Tetragonal",6,"Rojo pardo","rojo","Parda","Adamantino","#b05a3c","#5e2414","Poco común",0,"Polimorfo tetragonal del TiO₂ (anatasa/brookita son los otros); agujas rojas en cuarzo (cabello de Venus).","Las agujas de rutilo en cuarzo causan asterismo en cabujones: el «cuarzo rutilado» gema nace de inclusiones Ti.",""],
+["ilmenita","Ilmenita","FeTiO₃","Óxidos","Trigonal",5.5,"Negro","negro","Negra parduzca","Submetálico","#5d6b74","#23272e","Común",0,"Mena principal de titanio; intercrece con magnetita en gabros (exsolución a láminas).","Las arenas negras de playa con ilmenita+magnetita+zircón son la fuente mundial de Ti para pigmentos blancos."],
+["cromita","Cromita","FeCr₂O₄","Óxidos","Cúbico",5.5,"Negro parduzco","negro","Parda","Submetálico","#4a3f35","#1a1512","Poco común",0,"Única mena de cromo en peridotitas y cumulatos estratificados; octaedros opacos en serpentinita.","La cromita de Bushveld (Sudáfrica) provee ~90% del Cr mundial: aleaciones inoxidables dependen de ella."],
+["cuprita","Cuprita","Cu₂O","Óxidos","Cúbico",3.5,"Rojo","rojo","Parda rojiza","Adamantino","#d94f3c","#7a1a0d","Poco común",1,"Óxido cuproso de zona de oxidación del cobre: octaedros rojos y masas terrosas junto a cobre nativo.","En combinación con cobre nativo en basaltos del Lago Superior fue la gran mina de cobre nativo del s. XIX."],
+["tenorita","Tenorita","CuO","Óxidos","Monoclínico",3.5,"Negro","negro","Negra","Submetálico","#4a4a4a","#141414","Poco común",0,"Óxido cúprico terroso de zonas oxidadas áridas de Cu; costras negras pulverulentas con cuprita.","La tenorita es el «óxido negro» que se forma al calentar Cu en laboratorio: el mismo mineral natural y sintético."],
+["goethita","Goethita","FeO(OH)","Óxidos","Ortorrómbico",5.5,"Pardo amarillo / ocre","amarillo","Parda amarillenta","Sedoso","#c9a86a","#7a5a23","Muy común",0,"Oxihidróxido de Fe de lateritas y zonas oxidadas: agujas y masas ocres de limonita terrosa.","La goethita es el pigmento ocre amarillo prehistórico: en Altamira y Lascaux pintaron con ella hace 20.000 años."],
+["limonita","Limonita (campo)","FeO(OH)·nH₂O","Óxidos","Amorfo",4,"Pardo / amarillo","amarillo","Parda amarillenta","Terroso","#c9a86a","#7a5a23","Muy común",1,"Término de campo para masas ocres de goethita/hematita hidratada en zonas de oxidación de sulfuros.","Los geólogos no la consideran especie válida IMA: es una mezcla, pero «limonita» sigue siendo oro en prospección (sombrero de hierro)."],
+["gibbsita","Gibbsita","Al(OH)₃","Óxidos","Monoclínico",3,"Blanco","blanco","Blanca","Nacarado","#f7f3e8","#cfc3a5","Común",0,"Hidróxido de Al de bauxitas lateríticas tropicales (mineral de Al por lixiviación intensa).","La laterización tropical (lluvias + calor) disuelve sílice y deja Al-Fe concentrados: así nacen las bauxitas de Guinea y Australia."],
+["uraninita","Uraninita (pechblenda)","UO₂","Óxidos","Cúbico",5.5,"Negro","negro","Parda oscura","Submetálico","#3a3a3a","#0d0d0d","Raro",0,"Principal mena de uranio; masas pechblenda radiactivas (precaución: no coleccionar ni manipular prolongado).","De la uraninita de Jáchymov (Chequia) Marie Curie aisló el polonio y el radio: la radiactividad nació en una mina de pechblenda."],
+["calcopirita","Calcopirita","CuFeS₂","Sulfuros","Tetragonal",3.5,"Amarillo latón","amarillo","Negra verdosa","Metálico","#e8c84a","#8a6d12","Muy común",1,"Mena de Cu polimetálica más común del mundo en pórfidos y VMS; pátina verde-morada al meteorizar.","Es EL mineral de los pórfidos cupríferos andinos (Escondida, El Salvador): Ecuador-Chile-Perú viven geológicamente de calcopirita."],
+["bornita","Bornita","Cu₅FeS₄","Sulfuros","Cúbico",3,"Marrón con iridiscencias","violeta","Gris oscura","Metálico","#8a6d8a","#4a2c4a","Poco común",1,"Sulfuro de Cu de pórfidos y skarns: al exponer superficie fresca a aire forma pátinas moradas/azules («pavo real»).","La iridiscencia de bornita es película de oxidación nanométrica: el mismo fenómeno que da color a las burbujas de jabón."],
+["covelina","Covelina","CuS","Sulfuros","Hexagonal",2,"Azul índigo","azul","Gris plomiza","Submetálico","#3d5fd4","#12266b","Poco común",0,"Sulfuro de Cu supergénico de enriquecimiento secundario en pórfidos cupríferos.","La covelina es el mineral de la zona de enriquecimiento: debajo de la oxidación, los pórfidos se enriquecen en Cu por ella."],
+["calcosina","Calcosina","Cu₂S","Sulfuros","Hexagonal",2.5,"Gris plomo","gris","Gris brillante","Metálico","#9aa5ad","#4d565e","Poco común",1,"Sulfuro cuproso de enriquecimiento supergénico; masas gris plomo en la zona de cementación de pórfidos.","La calcosina contiene 79.8% Cu: es el sulfuro más rico en cobre y el objetivo de la minería supergénica."],
+["esfalerita","Esfalerita (blenda)","ZnS","Sulfuros","Cúbico",3.5,"Marrón miel / negro","amarillo","Parda clara","Resinoso","#c98a4a","#5e3c14","Común",1,"Principal mena de Zn en vetas Pb-Zn y VMS; tetraedros resinosos que rayan con cobre.","La esfalerita varía de amarilla translúcida a negra opaca por Fe: en zinc el color es un medidor natural de Fe."],
+["cinabrio","Cinabrio","HgS","Sulfuros","Trigonal",2.5,"Rojo bermellón","rojo","Roja","Adamantino","#e03c2c","#7a0d04","Raro",0,"Única mena de mercurio: rojo intenso en calizas y fallas (Almadén, España es el yacimiento clásico). Su color lo delata a metros: el «sangre de dragón» de los antiguos era cinabrio molido como pigmento.","Cinabrio molido es el bermellón de pintores: hoy restringido por toxicidad de Hg, fue pigmento rojo de tumbas egipcias y chinas."],
+["arsenopirita","Arsenopirita","FeAsS","Sulfuros","Monoclínico",5.5,"Blanco plateado","gris","Negra","Metálico","#c9ced4","#6b747e","Poco común",1,"Sulfuro Fe-As de vetas auríferas: prismas blancos que al golpear huelen a ajo (As volatilizado) — no inhalar.","Mispickel (arsenopirita) es la mena refractaria típica: el oro está en su red y exige tostación/biooxidación para liberarlo."],
+["pirrotina","Pirrotina","Fe₁₋ₓS","Sulfuros","Hexagonal",4,"Bronce / pardo","amarillo","Negra","Metálico","#b08a5a","#5e4020","Común",0,"Sulfuro de Fe no estequiométrico (vacancias) magnético en muchas variedades: imanes naturales en sulfuros.","La pirrotina azufrada es la mayor fuente de remoción magnética en magnetita de la roca: el geofísico debe conocerla."],
+["molibdenita","Molibdenita","MoS₂","Sulfuros","Hexagonal",1.5,"Gris plomo","gris","Verde grisácea","Metálico","#9aa5ad","#4d565e","Poco común",1,"Sulfuro estratificado de Mo en pórfidos; hojuelas grasientas que manchan como el grafito.","La estructura en capas de la molibdenita la hace lubricante sólido industrial: prima hermana del grafito."],
+["estibina","Estibina (antimonita)","Sb₂S₃","Sulfuros","Ortorrómbico",2,"Gris plomo","gris","Gris plomiza","Metálico","#8a949e","#3d454e","Raro",0,"Sulfuro de Sb en agujas prismáticas que se funden a la llama de una vela (p.f. 550 °C aprox. con oxidación).","La estibina es el kohl original del Antiguo Egipto: polvo de Sb₂S₃ como delineador que también protegía del sol."],
+["realgar","Realgar","As₄S₄","Sulfuros","Monoclínico",2,"Naranja rojizo","rojo","Naranja","Resinoso","#e87a3c","#8a3c0d","Raro",0,"Sulfuro de As de vetas epitermales: cristales naranja-rojizos que con luz se alteran a oropimente amarillo (tóxico).","El realgar se degrada con luz a pararealgar+oropimente: por eso los museos lo guardan en oscuridad (y bajo llave por As)."],
+["oropimente","Oropimente","As₂S₃","Sulfuros","Monoclínico",2,"Amarillo limón","amarillo","Amarilla pálida","Resinoso","#f3e04a","#b08a12","Raro",0,"Sulfuro arsenical amarillo de fumarolas y vetas: láminas flexibles tóxicas (arsénico) — manipular con guantes.","Oropimente molido fue el «oro de los tontos» pictórico medieval: pigmento amarillo intenso hoy prohibido por toxicidad."],
+["enargita","Enargita","Cu₃AsS₄","Sulfuros","Ortorrómbico",3,"Gris acero / negruzco","gris","Negra","Metálico","#6b747e","#2c3238","Poco común",1,"Sulfuro arsénico de Cu de alta sulfuración (pórfido alto y epitermales Au-Cu andinos).","Enargita es firma de sistemas de alta sulfuración (Yanacocha/El Indio): el geólogo la busca por el Au asociado."],
+["tetraedrita","Tetraedrita","Cu₁₂Sb₄S₁₃","Sulfuros","Cúbico",3.5,"Gris acero","gris","Parda rojiza","Metálico","#8a949e","#3d454e","Poco común",1,"Sulfuro complejo de Cu-Sb-As en vetas epitermales y pórfidos; tetraedros con caras triangulares.","Tetraedrita-tennantita es serie completa Sb↔As: su composición registra la temperatura del fluido mineralizante."],
+["aragonito","Aragonito","CaCO₃","Carbonatos","Ortorrómbico",3.5,"Incoloro / blanco","blanco","Blanca","Vítreo","#f4f1e6","#b9bfae","Común",0,"Polimorfo ortorrómbico del CaCO₃ (calcita trigonal): agujas prismáticas y maclas cíclicas pseudohexagonales.","De las conchas de nácar y corales es de aragonito; con tiempo geológico se invierte a calcita más estable.",""],
+["dolomita","Dolomita (mineral)","CaMg(CO₃)₂","Carbonatos","Trigonal",3.5,"Blanco rosado","rosa","Blanca","Vítreo","#ead9d0","#b08a7a","Muy común",1,"Carbonato doble Ca-Mg en romboedros curvos («silla de montar») comunes en vetas Pb-Zn.","La dolomita «perfecta» (CaMg(CO₃)₂ estequiométrica) es difícil de precipitar a baja T: el problema de la dolomita sigue abierto en geología."],
+["magnesita","Magnesita","MgCO₃","Carbonatos","Trigonal",3.5,"Blanco","blanco","Blanca","Vítreo","#f7f3e8","#b9bfae","Poco común",0,"Carbonato de Mg de serpentinitas alteradas y magnesitas sedimentarias (criptocristalina = refractario).","La magnesita calcinada (MgO) es refractario de hornos siderúrgicos: aguanta 2800 °C sin fundirse."],
+["siderita","Siderita","FeCO₃","Carbonatos","Trigonal",4,"Pardo","amarillo","Blanca parduzca","Vítreo","#b08a5a","#5e4020","Común",1,"Carbonato de Fe de vetas y BIF; romboedros pardos que oxidan a hematita parda.","La siderita de arcillas (blackband) alimentó la siderurgia del s. XIX: «hierro arcilloso» de las hulleras inglesas."],
+["rodocrosita","Rodocrosita","MnCO₃","Carbonatos","Trigonal",3.5,"Rosa / rojo","rosa","Blanca","Vítreo","#f2a0b8","#b04a6b","Poco común",0,"Carbonato de Mn rosa de vetas epitermales y sedimentos manganíferos (rhodochrosite de Colorado gema).","El nombre griego significa «color rosa»: el Mn²⁺ tiñe la calcita rosada, pero aquí el Mn es el catión principal."],
+["cerusita","Cerusita","PbCO₃","Carbonatos","Ortorrómbico",3.5,"Incoloro / gris","gris","Blanca","Adamantino","#eef0ea","#9aa5ad","Poco común",0,"Carbonato de Pb de zona de oxidación de galena: cristales pesados adamantinos en forma de red (reticulados).","Las maclas reticuladas de cerusita («celosia») son inconfundibles: tres cristales cruzándose como una reja de madera."],
+["smithsonita","Smithsonita","ZnCO₃","Carbonatos","Trigonal",4,"Azul verdoso / rosa","verde","Blanca","Vítreo","#9fd4c1","#3d8a76","Poco común",0,"Carbonato de Zn botroidal tipo «calamina» azul-verdosa de zonas oxidadas de Zn.","James Smithson (fundador del Smithsonian) la estudió en 1803: el mineral lleva el nombre del químico... e institución."],
+["barita","Barita (baritina)","BaSO₄","Sulfatos","Ortorrómbico",3,"Incoloro / blanco","blanco","Blanca","Vítreo","#f7f3e8","#b9c2ae","Común",1,"Sulfato de Ba pesadísimo (PE 4.5) en crestas de vetas y sombreros: tablas incoloras que «pesan como plomo». ","La barita se muele como lodo pesado en perforación petrolera: su densidad frena la presión del pozo desde el interior."],
+["celestina","Celestina","SrSO₄","Sulfatos","Ortorrómbico",3.5,"Azul celeste pálido","azul","Blanca","Vítreo","#a5c8ee","#5a84b8","Poco común",0,"Sulfato de Sr isomorfo de la barita, en calizas y evaporitas; cristales tabulares azul cielo.","Madagascar exporta geodas de celestina azul de metros: el Sr tiñe la llama roja (de ahí «celestina» = celestial)."],
+["anhidrita","Anhidrita","CaSO₄","Sulfatos","Ortorrómbico",3.5,"Blanco / azulado","blanco","Blanca","Vítreo","#eef0ea","#a9b2ac","Común",0,"Yeso sin agua: a enterramiento la anhidrita reemplaza al yeso con −38% de volumen (hinchamiento al rehidratarse).","La hidratación anhidrita→yeso expande el volumen y levanta estructuras: problema clásico en túneles y presas."],
+["anglesita","Anglesita","PbSO₄","Sulfatos","Ortorrómbico",3,"Incoloro","blanco","Blanca","Adamantino","#f4f1e6","#b9bfae","Poco común",0,"Sulfato de Pb de oxidación de galena: cristales pesados adamantinos y masas terrosas.","Anglesita es el primer sulfato de Pb que se forma sobre galena en clima húmedo, antes de pasar a cerusita carbonatada."],
+["apatito","Apatito (grupo)","Ca₅(PO₄)₃(F,Cl,OH)","Fosfatos","Hexagonal",5,"Verde / azul / amarillo","verde","Blanca","Vítreo","#7fc46a","#3d7a2e","Muy común",1,"Fosfato ubicuo accesorio de ígneas y sedimentarias fosfáticas; fluorapatito es mena de fósforo (fertilizantes). ","Tus dientes y huesos son hidroxiapatito (el OH es el anión): el mineral más personal de la lista."],
+["turquesa","Turquesa","CuAl₆(PO₄)₄(OH)₈·4H₂O","Fosfatos","Triclínico",5,"Azul turquesa","azul","Blanca verdosa","Vítreo","#5fc4c9","#1e7a84","Raro",0,"Fosfato hidratado de Cu-Al de zonas oxidadas áridas: agregados criptocristalinos azul-verdosos opacos.","La turquesa de Nishapur (Persia) vestía faraones egipcios hace 6.000 años: es la gema más antigua en uso continuo."],
+["variscita","Variscita","AlPO₄·2H₂O","Fosfatos","Ortorrómbico",3.5,"Verde manzana","verde","Blanca","Resinoso","#a8d88a","#5d8a3d","Poco común",0,"Fosfato de Al de zonas oxidadas de fosfatos (Utah, España); nódulos verde manzana confundibles con turquesa.","Variscita y turquesa son análogos Al/Fe: la prueba del color con HCl separa fosfatos de Al de los de Cu."],
+["piromorfita","Piromorfita","Pb₅(PO₄)₃Cl","Fosfatos","Hexagonal",3.5,"Verde / amarillo","verde","Blanca","Resinoso","#8ad84a","#4d8a12","Poco común",0,"Arseniato/fosfato de Pb en barriles hexagonales verde-amarillos de zonas oxidadas de galena.","Los barriles de piromorfita de Dauphiné (Francia) en el s. XIX son iconos de colección: forma perfecta + color imposible."],
+["vanadinita","Vanadinita","Pb₅(VO₄)₃Cl","Vanadatos","Hexagonal",3.5,"Rojo anaranjado","rojo","Blanca amarillenta","Resinoso","#f08a3c","#a83c0d","Raro",0,"Vanadato de Pb en barriles rojos/marrón de zonas oxidadas áridas (Marruecos, Arizona).","La vanadinita fue la primera fuente comercial de vanadio (1830s): hoy el V viene de escorias de magnetita titanífera."],
+["mimetita","Mimetita","Pb₅(AsO₄)₃Cl","Arseniatos","Hexagonal",3.5,"Amarillo","amarillo","Blanca","Resinoso","#f3d27a","#a8791a","Poco común",0,"Arseniato de Pb de oxidación de galena arsenical: barriles amarillos (grupo apatito-supertipo).","«Mimetita» = imitadora: imita a la piromorfita en forma y a la anglesita en brillo; el As la delata químicamente."],
+["silvina","Silvina","KCl","Haluros","Cúbico",2,"Incoloro / rosa","rosa","Blanca","Vítreo","#f2d8d8","#b08a8a","Común",0,"Haluro de K de evaporitas potásicas (potasa): cubos como halita pero amargos y sin salado.","La silvina es la mena de potasio para fertilizantes: sin ella no habría agricultura industrial moderna."],
+["criolita","Criolita","Na₃AlF₆","Haluros","Monoclínico",2.5,"Blanco","blanco","Blanca","Vítreo","#f7f3e8","#b9bfae","Raro",0,"Fluoruro de Na-Al casi exclusivo de Ivigtut (Groenlandia): fundente del aluminio industrial.","La criolita disuelve alúmina en el proceso Hall-Héroult: toda lata de aluminio debe su existencia a este mineral rarísimo."],
+["colemanita","Colemanita","Ca₂B₆O₁₁·5H₂O","Boratos","Monoclínico",4.5,"Incoloro / blanco","blanco","Blanca","Vítreo","#f4f1e6","#b9bfae","Poco común",0,"Borato hidratado de Ca en evaporitas lacustres (Death Valley): masas vítreas incoloras con fractura oblicua.","El bórax de las evaporitas californianas salió en carretas de 20 mulas (borax teams) del desierto de Mojave."],
+["borax","Bórax (tincal)","Na₂B₄O₇·10H₂O","Boratos","Monoclínico",2,"Blanco","blanco","Blanca","Vítreo","#ffffff","#c9c9bb","Común",0,"Borato sódico hidratado de lagos salinos evaporíticos; efloresce blanco y pierde agua al aire seco.","El bórax es fundente de esmaltes y detergentes desde la Antigüedad: su nombre árabe «buraq» = blanco."],
+["cobre-nativo","Cobre nativo","Cu","Elemento nativo","Cúbico",2.5,"Rojo cobre metálico","rojo","Cobre metálica","Metálico","#d98a5a","#7a3c14","Poco común",1,"Cu elemental dendrítico/alámbrado en basaltos y zonas oxidadas: el cobre que se encuentra «ya metal».","En Keweenaw (Michigan) se encontraron masas de cobre nativo de toneladas: se cortaban con sierra como madera."],
+["platino","Platino nativo","Pt","Elemento nativo","Cúbico",3.5,"Gris acero","gris","Gris acero","Metálico","#c9ced4","#6b747e","Raro",0,"Metal noble Pt nativo con Ir/Rh en placeres y ultramáficas (aleaciones Pt-Fe = isoferroplatino).","El platino funde a 1768 °C: por eso crisoles y electrodos lo exigen; y es catalizador de convertidores catalíticos."],
+["grafito","Grafito","C","Elemento nativo","Hexagonal",1.5,"Negro plomizo","negro","Negra","Submetálico","#5d6b74","#23272e","Común",0,"Polimorfo sp² del carbono en láminas: lubricante, apiz y electrodos; en metamórficas pelíticas y pegmatitas.","Grafito y diamante son el mismo elemento C: cambia la red (capas vs tetraedros) y cambia de lápiz a gema."],
+["hierro-nativo","Hierro nativo (kamacita)","Fe","Elemento nativo","Cúbico",4.5,"Gris hierro","gris","Gris","Metálico","#9aa5ad","#4d565e","Raro",0,"Fe-Ni metálico de meteoritos (kamacita α-Fe-Ni); en la Tierra casi solo en basaltos de Disko (Groenlandia).","El hierro nativo terrestre se confundió con meteoritos durante siglos: la metalurgia del hierro nació de meteoritos («hierro del cielo»)."],
+["scheelita","Scheelita","CaWO₄","Tungstatos","Tetragonal",4.5,"Blanco / amarillo","amarillo","Blanca","Adamantino","#f3e2b3","#b08c3e","Poco común",0,"Tungstato de Ca de skarns y greisen: octaedros que fluorescen azul-blanco intenso con UV onda corta.","La lámpara UV es la prueba de campo del buscador de W: la scheelita brilla donde el ojo no ve nada."],
+["wolframita","Wolframita","(Fe,Mn)WO₄","Tungstatos","Monoclínico",4,"Negro parduzco","negro","Parda oscura","Submetálico","#5e4a35","#241a10","Poco común",0,"Serie ferberita–hübnerita, mena de W en vetas de cuarzo-casiterita; cristales tabulares pesados.","«Wolfram» (wolframio en alemán) viene de «espuma de lobo»: antiguo fundente que devoraba el estaño como un lobo."],
+["wulfenita","Wulfenita","PbMoO₄","Óxidos","Tetragonal",3,"Naranja / amarillo","amarillo","Blanca","Adamantino","#f08a3c","#a83c0d","Poco común",0,"Molibdato de Pb de zonas oxidadas: tabulares naranja transparentes (Red Cloud, Arizona).","La wulfenita naranja intensa debe su color a transferencia de carga Mo-O: es el molibdato de colección más famoso."],
+];
+/* Nota: bornita/covelinita/cinabrio/aragonito/rutilo llevan dureza/colorFam normalizados abajo si vienen como texto */
+EXTRA.forEach(a=>{
+  const [id,nombre,formula,grupo,sistema,durezaRaw,color,colorFam,raya,brillo,c1,c2,rareza,ec,desc,dato]=a;
+  let dureza=parseFloat(durezaRaw); if(isNaN(dureza)) dureza=3;
+  if(!MINERALS.some(m=>m.id===id)) MINERALS.push({id,nombre,formula,grupo,sistema,dureza,color,colorFam,raya,brillo,c1,c2,rareza,ecuador:!!ec,desc:(desc||"").split("\n")[0],dato:dato||""});
+});
+
+
+/* claves: s=Strunz 10ª, d=Dana, pe=peso específico [min,max], cl=clivaje, fr=fractura, te=tenacidad, di=diafanidad, ha=hábito, ma=macla, ir=índice de refracción, bi=birrefringencia, op=sistema óptico, pl=pleocroísmo, fl=fluorescencia, mg=magnetismo, hcl=reacción HCl, gen=génesis, par=paragénesis/asociación, qui=química/cromóforos */
+const TECH = {
+cuarzo:{s:"4.DA.05",d:"75.1.3.1",pe:[2.60,2.66],cl:"Nulo (ausente); aurículas de crecimiento visibles en ocasiones",fr:"Concoidea a desigual",te:"Quebradiza",di:"Transparente a translúcido; opaco en agregados masivos",ha:"Prismático hexagonal (prisma + romboedro terminal), drusas, geodes",ma:"Dauphiné, Brasil (óptica) y Japón; frecuentes en cristales naturales",ir:"1.544–1.553",bi:"0.009 (baja; grises de 1.er orden en lámina delgada)",op:"Uniaxial (−)",pl:"Nulo en variedad incolora",fl:"Generalmente nula; débil en algunas variedades",mg:"No magnético",hcl:"Inerte; solo atacado por HF",gen:"Hidrotermal, pegmatítico, metamórfico (vetas de cuarzo en esquistos y granitos)",par:"Feldespatos, micas, pirita, calcita, turmalina; en vetas auríferas con sulfuros",qui:"SiO₂ casi puro; sustituciones menores Al³⁺, Li⁺, Fe³⁺ alojan centros de color (amatista, citrino)"},
+amatista:{s:"4.DA.05",d:"75.1.3.1",pe:[2.60,2.66],cl:"Nulo",fr:"Concoidea",te:"Quebradiza",di:"Transparente a translúcido",ha:"Prismático hexagonal con romboedro, en geodes basálticas",ma:"Dauphiné frecuentes",ir:"1.544–1.553",bi:"0.009",op:"Uniaxial (−); zonado de color visible en sección",pl:"Débil violeta/amarillento por zonado",fl:"Débil a nula (UV onda corta)",mg:"No",hcl:"Inerte",gen:"Hidrotermal de baja temperatura en basaltos (geodas) y vetas",par:"Calcita, hematita-goethita, ágata asociada",qui:"Cromóforo: Fe⁴⁺/centros de color inducidos por irradiación natural sobre Fe³⁺ sustitucional"},
+"cuarzo-rosa":{s:"4.DA.05",d:"75.1.3.1",pe:[2.60,2.66],cl:"Nulo",fr:"Concoidea, muy irregular al ser masivo",te:"Quebradiza",di:"Translúcido a casi opaco; turbio por microinclusiones",ha:"Masivo, rara vez cristales; agregados granulares",ma:"No observadas en material masivo",ir:"1.544–1.553",bi:"0.009",op:"Uniaxial (−)",pl:"Muy débil rosado",fl:"Débil variable",mg:"No",hcl:"Inerte",gen:"Pegmatitas graníticas ricas en Li; hidrotermal tardío",par:"Microclina, albita, lepidolita, turmalina",qui:"Ti⁴⁺ coloidal y/o centros Al inducidos por irradiación; Dumortierita microscópica en algunas localidades"},
+calcita:{s:"5.AB.05",d:"14.1.1.1",pe:[2.71,2.71],cl:"Perfecto romboédrico {10-14}: 3 direcciones a ~105°/75°",fr:"Concoidea a desigual",te:"Quebradiza; sectil en láminas finas",di:"Transparente (espato de Islandia) a opaco",ha:"Romboedros, escalenoedros («diente de perro»), tabular, estalactítico",ma:"Comunes: de penetración y polisintéticas (glide)",ir:"1.486–1.658",bi:"0.172 (muy alta; colores pastel de órdenes altos)",op:"Uniaxial (−)",pl:"Prácticamente nulo",fl:"Rojo/naranja intensa con Mn²⁺ activador (UV onda larga)",mg:"No",hcl:"Efervesce vigorosamente en frío con HCl diluido; débil con vinagre caliente",gen:"Sedimentario (calizas, diagénesis), metamórfico (mármol), hidrotermal, cavernas (espeleotemas)",par:"Dolomita, aragonito (polimorfo), cuarzo, fluorita, pirita",qui:"CaCO₃; sustituye Mg²⁺, Fe²⁺, Mn²⁺, Sr²⁺ (serie calcita-magnesita-siderita). Polimorfos: aragonito y vaterita"},
+fluorita:{s:"3.AB.15",d:"9.2.1.1",pe:[3.18,3.18],cl:"Perfecto octaédrico {111}: 4 direcciones → fragmentos octaédricos",fr:"Subconcoidea",te:"Quebradiza",di:"Transparente a translúcido",ha:"Cúbico, cubo-octaédrico; masas cristalinas zonadas",ma:"De penetración; intercrecimiento paralelo frecuente",ir:"1.434 (bajo)",bi:"Nula (isótropo)",op:"Isótropo (sistema cúbico)",pl:"Nulo; zonado de color sectorial",fl:"Intensa violeta/azul/verde con UV (fluorita = especie tipo de la fluorescencia); activadores REE",mg:"No",hcl:"Inerte; se disuelve en H₂SO₄ liberando HF",gen:"Hidrotermal de baja–media T, skarn, sustitución en calizas, pegmatitas",par:"Cuarzo, calcita, barita, galena, blenda; en vetas Pb-Zn",qui:"CaF₂; cromóforos: tierras raras (Y, Eu), Fe²⁺, centros de color por radiación (variedad púrpura «Blue John»)"},
+pirita:{s:"2.EB.05a",d:"2.12.1.1",pe:[4.95,5.10],cl:"Pobre cúbico {100}",fr:"Desigual a subconcoidea",te:"Quebradiza (frágil)",di:"Opaco",ha:"Cúbico con estrías perpendiculares en caras adyacentes (diagnóstico), octaédrico, piritoedro",ma:"«Cruz de hierro» (penetración cúbica/octaédrica)",ir:"Opaco: reflectancia alta, tinte amarillo claro",bi:"Isótropo a débilmente anisótropo (zonado)",op:"Isótropo (cúbico)",pl:"— (opaco)",fl:"Nula",mg:"Débilmente magnético tras calentamiento; en frío prácticamente no",hcl:"Inerte en frío; soluble en HNO₃",gen:"Hidrotermal, sedimentario-diagenético (framboides en shales), metamórfico, ígneo tardío",par:"Cuarzo aurífero, arsenopirita, calcopirita, blenda, galena; asociación clave en yacimientos de Au epitermales y orogénicos",qui:"FeS₂; Co, Ni, Se, As en sustitución. La pirita «aurífera» (As-Au invisible) es mena refractaria de oro"},
+galena:{s:"2.CD.05",d:"2.12.2.1",pe:[7.40,7.60],cl:"Perfecto cúbico {100}: fragmentos cúbicos al romperse",fr:"Subconcoidea",te:"Quebradiza; levemente sectil",di:"Opaco, brillo metálico plomizo",ha:"Cúbico, cubo-octaédrico, granular masivo",ma:"No común",ir:"Opaco: reflectancia blanca grisácea",bi:"Isótropo",op:"Isótropo (cúbico)",pl:"—",fl:"Nula",mg:"No",hcl:"Atacada por HNO₃; inerte a HCl frío",gen:"Hidrotermal Pb-Zn (vetas, mantos), skarn, reemplazo en carbonatos",par:"Esfalerita (blenda), pirita, calcita, siderita, cerusita en zona de oxidación; Ag en solución sólida",qui:"PbS principal mena de Pb; contiene Bi, Sb y Ag sustitucionales (plata argentífera)"},
+hematita:{s:"4.CB.05",d:"4.3.1.1",pe:[5.26,5.26],cl:"Nulo; partición basal raras veces",fr:"Desigual, astillosa en agregados terrosos",te:"Quebradiza; pulvurulenta en variedad terrosa (ocre rojo)",di:"Opaco a translúcido en láminas muy finas",ha:"Tabular («especular»), rosada de hierro, botroidal/«riñón», oolítica, masivo",ma:"Polisintética basal en láminas",ir:"Opaco: uniaxial (−) en sección pulida",bi:"Alta; anisotropía fuerte",op:"Uniaxial (−) (en pulido)",pl:"Fuerte en sección delgada: rojo sangre ↔ amarillo-parduzco",fl:"Nula",mg:"Muy débil (canting antiferromagnético); no atrae imán como la magnetita",hcl:"Lenta en HCl caliente como polvo",gen:"BIF (formaciones bandeadas de hierro), hidrotermal, oxidación de sulfuros y siderita, lateritas",par:"Magnetita (exsolución/intercrecimiento), goethita, cuarzo, siderita",qui:"Fe₂O₃ (α-Fe₂O₃, mismo mineral que el rubí rojo en gema: hematita); sustituye Ti, Al, Mn"},
+magnetita:{s:"4.BB.05",d:"7.2.10.1",pe:[5.15,5.20],cl:"Pobre octaédrica {111}",fr:"Subconcoidea a desigual",te:"Quebradiza",di:"Opaco",ha:"Octaédrico (diagnóstico), granular, masivo; arenas negras de playa",ma:"«Espínela» {111} de penetración",ir:"Opaco",bi:"Isótropo",op:"Isótropo (cúbico, grupo espinela)",pl:"—",fl:"Nula",mg:"FERRIMAGNÉTICO: atraída fuertemente por imán; deflexiona la brújula",hcl:"Soluble en HCl caliente",gen:"Ígneo máfico-ultramáfico, skarn de Fe, placeres (arenas de magnetita), BIF",par:"Olivino/piroxeno en gabros, ilmenita (exsolución trellís), hematita, pirita, cromita",qui:"Fe²⁺Fe₂³⁺O₄ (espinela inversa); Ti, V, Cr, Ni en sustitución — magnetitas vanadíferas indican origen ígneo"},
+azurita:{s:"5.BA.05",d:"16.2.1.2",pe:[3.77,3.77],cl:"Perfecto prismático {100}/{110}",fr:"Concoidea",te:"Quebradiza",di:"Transparente a translúcido (láminas)",ha:"Prismático tabular allotriomórfico; costras botroidales",ma:"Rara; zonal frecuente",ir:"1.730–1.838",bi:"0.108 (alta)",op:"Biaxial (+)",pl:"Fuerte: azul intenso ↔ azul celeste pálido",fl:"Nula",mg:"No",hcl:"Efervesce (carbonato) lentamente; se disuelve en HCl",gen:"Zona de oxidación (supergénica) de yacimientos de Cu, por debajo del nivel freático somero",par:"Malaquita (muchas veces alterando a ella), cuprita, tenorita, limonita, calcita",qui:"Cu₃(CO₃)₂(OH)₂ hidratado; al deshidratarse (calor/geológico) → malaquita Cu₂CO₃(OH)₂"},
+malaquita:{s:"5.BA.10",d:"16.2.2.1",pe:[4.00,4.05],cl:"Perfecto {201}",fr:"Desigual a subconcoidea en agregados",te:"Ligeramente frágil; agregados fibrosos tenaces",di:"Translúcido a opaco en masa",ha:"Botroidal, reniforme, fibroso-radiado, estalactítico; cristales raros (aciculares)",ma:"Poco observadas",ir:"1.655–1.909",bi:"0.254 (muy alta)",op:"Biaxial (−)",pl:"Fuerte: verde intenso ↔ verde pálido",fl:"Nula",mg:"No",hcl:"Efervesce en HCl (carbonato hidratado)",gen:"Zona de oxidación de menas de Cu (clima árido favorece carbonatos sobre sulfatos)",par:"Azurita, cuprita, crisocola, calcita, limonita; sobre rocas cupríferas",qui:"Cu₂CO₃(OH)₂; bandas alternas con azurita registran cambios de pH/CO₂ en el fluido"},
+oro:{s:"1.AA.05",d:"1.1.1.1",pe:[19.32,19.32],cl:"Nulo (no tiene clivaje)",fr:"Dentada (irregular)",te:"Maleable y dúctil: se aplana sin romperse; blando",di:"Opaco, metálico",ha:"Dendrítico, pepitas, hilos «alambrados»/«en helecho», octaédrico en cristales",ma:"Espínela {111} frecuentes en dendritas",ir:"Opaco; isótropo",bi:"Nula",op:"Isótropo (cúbico)",pl:"—",fl:"Nula",mg:"No",hcl:"Inerte a todo ácido excepto agua regia (HNO₃+HCl)",gen:"Vetas de cuarzo orogénicas y epitermales de Au (baja/media sulfuración), pórfidos; placeres aluviales por meteorización",par:"Cuarzo, pirita (a veces aurífera), arsenopirita, calcopirita, turmalina; en Ecuador: distritos Zaruma-Portovelo y Azuay asociados a sistemas intrusivos",qui:"Au nativo con Ag en solución sólida: electrum si Ag >20%; trazas Hg, Cu. Densidad natural 15–19.3 según aleación"},
+plata:{s:"1.AA.10",d:"1.1.2.1",pe:[10.49,10.49],cl:"Nulo",fr:"Dentada",te:"El más maleable y dúctil de los metales",di:"Opaco, metálico plateado; se empaña oscuro (Ag₂S) al aire sulfurado",ha:"Alambrado/dendrítico «en helecho», octaédrico, en masas; recubrimientos",ma:"Espínela {111}",ir:"Opaco; isótropo",bi:"Nula",op:"Isótropo",pl:"—",fl:"Nula",mg:"No",hcl:"Inerte a HCl diluido; soluble en HNO₃ (prueba de campo clásica)",gen:"Vetas hidrotermales Ag-Pb-Zn y epitermales de Au-Ag; argentita en profundidad",par:"Galena argentífera, pirita, blenda, acantita, cuarzo; en zona de oxidación: cerusita, clorargirita",qui:"Ag nativo con Au (electrum argentífero) y Hg (plata amalgam); mejor conductor eléctrico de todos los metales"},
+azufre:{s:"1.CC.05",d:"2.8.1.1",pe:[2.07,2.07],cl:"Pobre prismática {001}/{110}",fr:"Concoidea",te:"Quebradizo; se pulveriza y funde a ~113 °C (huele a fósforo al frotar)",di:"Transparente a translúcido",ha:"Bipirámides ortorrómbicas y prismas cortos; costras pulverulentas volcánicas",ma:"No común",ir:"2.003–2.218 (muy alto para no-metálico)",bi:"0.291 (extremadamente alta)",op:"Biaxial (+)",pl:"Débil en algunas secciones",fl:"Azulada débil con UV; arde con llama azul a 246 °C desprendiendo SO₂",mg:"No",hcl:"Inerte",gen:"Fumarólico volcánico (sublimación), evaporítico con yeso/anhidrita, oxidación bacteriana de sulfuros",par:"Yeso, calcita, aragonito, realgar/oropimente (volcánico); en los Andes ecuatorianos junto a fumarolas del arco volcánico activo",qui:"S nativo (S₈ molecular); isótopos δ³⁴S distinguen origen volcánico vs. evaporítico vs. bacteriano"},
+yeso:{s:"7.CD.40",d:"22.2.4.1",pe:[2.32,2.32],cl:"Perfecto {010}: 1 dirección → láminas flexibles inelásticas; 2ª menos perfecta",fr:"Escalonada/concoidea en masas",te:"Quebradizo en cristal; láminas flexibles pero no elásticas (vs. mica)",di:"Transparente a opaco blanco",ha:"Tabular, prismático, fibroso (satinita), rosas del desierto, espato de yeso; maclas «punta de flecha» características",ma:"Común: «cola de golondrina»/swallow-tail {100}",ir:"1.520–1.530",bi:"0.010 (baja)",op:"Biaxial (+)",pl:"Muy débil: incoloro a grisáceo",fl:"Blanca/amarillenta variable con UV",mg:"No",hcl:"Lenta en HCl; soluble en agua ~2.4 g/L",gen:"Evaporitas (lagunas salinas, sabkha), hidratación de anhidrita CaSO₄, cuevas en caliza, oxidación de pirita",par:"Halita, anhidrita, calcita, azufre, celestina; en Ecuador: depósitos evaporíticos costeros y niveles en secuencias sedimentarias",qui:"CaSO₄·2H₂O; a >100–150 °C pierde agua → anhidrita/bassanitta (base del cemento yeso). La variedad selenita es cristalina transparente"},
+halita:{s:"3.AA.20",d:"9.1.1.1",pe:[2.17,2.17],cl:"Perfecto cúbico {100}: 3 direcciones a 90°",fr:"Concoidea",te:"Quebradiza",di:"Transparente a translúcido",ha:"Cúbico perfecto, cúbico-esqueletal («tolvas»), masivo; costras en salinas",ma:"De formación por crecimiento rápido (hopper)",ir:"1.544",bi:"Nula (isótropo)",op:"Isótropo",pl:"Nulo",fl:"Variable: roja/naranja por inclusiones o defectos con UV",mg:"No",hcl:"Muy soluble en agua; sabor salado (evitar en campo con muestras desconocidas)",gen:"Evaporación de salmueras marinas/continentales (salinas, diapiros salinos)",par:"Yeso, anhidrita, silvina (KCl), carnalita; salmueras de Ecuasal y Salinas en la costa ecuatoriana",qui:"NaCl; sustituciones K⁺, Br⁻ (índice de salmuera). Inclusiones primarias de líquido registran la salmuera original"},
+olivino:{s:"9.AC.05",d:"52.3.2.1",pe:[3.21,4.39],cl:"Pobre prismática; frágil",fr:"Concoidea",te:"Muy quebradizo",di:"Transparente a translúcido (gemas); opaco alterado a iddingsita",ha:"Prismático corto, granular hipidiomorfo en gabros/peridotitas; fenocristales olivínicos en basalto",ma:"Rara",ir:"1.635 (Fo) – 1.827 (Fa)",bi:"0.035–0.047 (moderada-alta)",op:"Biaxial (−)",pl:"Débil: verde oliva ↔ incoloro",fl:"Nula",mg:"Las fayalitas ricas en Fe son paramagnéticas débiles",hcl:"Atacado por ácidos; se gelatiniza en HCl concentrado (sílice liberada)",gen:"Ígneo de máficos-ultramáficos: basaltos, gabros, peridotitas del manto; xenocristales en kimberlita",par:"Piroxenos (enstatita/augita), plagioclasa cálcica, cromita/espinela, serpentina por alteración; también en pallasitas (meteoritos)",qui:"Solución sólida completa: forsterita Mg₂SiO₄ ↔ fayalita Fe₂SiO₄ (Fo₉₀ en mantos típicos). Composición controla densidad e IR"},
+mica:{s:"9.EC.15",d:"71.2.2a.1",pe:[2.76,3.10],cl:"BASAL PERFECTO {001}: exfoliación en láminas elásticas transparentes (diagnóstico)",fr:"Laminar (las láminas no se fracturan; se doblan)",te:"Láminas flexibles ELÁSTICAS (vuelven a su forma; el yeso no)",di:"Transparente en lámina; translúcido en masa",ha:"Hábito pseudohexagonal tabular; agregados escamosos en esquistos y pegmatitas",ma:"Por deslizamiento en láminas (raramente en cristal)",ir:"1.552–1.626",bi:"0.036–0.049",op:"Biaxial (−), 2V pequeño",pl:"Débil en moscovita incolora; fuerte en biotita (parda)",fl:"Nula (moscovita); biotita sin fluorescencia",mg:"Biotita levemente magnética; moscovita no",hcl:"Inerte (moscovita); biotita atacada débilmente",gen:"Ígneo (granitos, pegmatitas) y metamórfico (esquistos micáceos, filitas)",par:"Cuarzo, feldespatos, turmalina, berilo, granate; en pegmatitas de Li con lepidolita",qui:"Moscovita KAl₂(AlSi₃O₁₀)(OH)₂; serie con biotita(mgox-Fe) y flogopita por sustitución Mg↔Fe↔Al"},
+topacio:{s:"9.AF.35",d:"54.2.1.1",pe:[3.53,3.59],cl:"Perfecto basal {001}: ¡cuidado! se parte en láminas al golpear (frágil pese a dureza 8)",fr:"Concoidea a desigual",te:"Muy frágil por su clivaje basal pese a ser duro",di:"Transparente",ha:"Prismático (sección cuadrada), agujas, masivo en «greisen»",ma:"No común",ir:"1.619–1.637",bi:"0.008–0.010 (baja)",op:"Biaxial por composición (zonado)",pl:"Débil a moderado: azul ↔ incoloro; amarillo ↔ incoloro",fl:"Amarilla/anaranjada con UV onda corta en algunos topacios",mg:"No",hcl:"Inerte",gen:"Pegmatitas graníticas ricas en F, riolitas (topacio-riolita), greisen metasomático por fluidos fluorados",par:"Cuarzo, fluorita, turmalina, berilo, casiterita; en vetas de Sn-W",qui:"Al₂SiO₄(F,OH)₂; razón F/OH variable afecta IR y signo. Cr³⁺ da el codiciado topacio imperial rojo-rosado natural"},
+diamante:{s:"1.CB.10a",d:"1.3.1.1",pe:[3.52,3.52],cl:"Perfecto octaédrico {111} en 4 direcciones (planos de «partición» del tallador)",fr:"Concoidea a escalonada",te:"Tenacidad moderada: muy duro pero frágil a golpes sobre el clivaje",di:"Transparente a translúcido; opaco en bortes industriales",ha:"Octaédrico, cubo-octaédrico; agregados policristalinos (carbono)",ma:"Espínela {111} en cristales; en placeres y kimberlitas aluviales",ir:"2.417 (el más alto de las gemas comunes)",bi:"Nula: isótropo (salvo birrefringencia anómala por deformación)",op:"Isótropo (cúbico); dispersión 0.044 (fuego de la gema)",pl:"—",fl:"Variable: azul con UV onda larga (frecuente); verde/amarillo raros",mg:"No",hcl:"Totalmente inerte; solo se quema en O₂ a ~700 °C (grafitiza)",gen:"Kimberlitas y lampróitas: cristaliza en el manto (~150 km, >45 kbar, 1000–1350 °C) y asciende en erupciones ultramáficas",par:"Olivino, piropo (granate rojo), cromita, ilmenita titan; inclusiones de sulfuros y olivino registran el manto litosférico",qui:"C puro sp³ (red covalente tetraédrica). Polimorfos: grafito (sp²) y lonsdaleíta (hexagonal, en meteoritos). N, B, H en red dan colores"},
+"turmalina-negra":{s:"9.CK.05",d:"61.3.1.1",pe:[3.06,3.26],cl:"Nulo a pobre",fr:"Concoidea a desigual; prismas estriados longitudinalmente",te:"Muy quebradiza (prismas se parten transversalmente)",di:"Opaco; bordes translúcidos en lámina fina (pleocroísmo extremo)",ha:"Prismas trigionales de sección triangular redondeada con estrías; agujas aciculares en rocas metamórficas",ma:"No común",ir:"1.624–1.675",bi:"0.018–0.040 (moderada)",op:"Uniaxial (−)",pl:"EXTREMO: incoloro ↔ negro/marrón muy oscuro al girar (diagnóstico polariscopio)",fl:"Nula",mg:"No (chorlo); variedades ricas en Fe levemente paramagnéticas",hcl:"Inerte; solo HF lo ataca",gen:"Pegmatitas graníticas, vetas hidrotermales y rocas metamórficas de contacto (esquistos turmaliníticos)",par:"Cuarzo, feldespatos, moscovita, berilo, casiterita; chorlo es el miembro extremo ferrífero del grupo",qui:"Grupo complejo (Na,Ca)(Li,Al,Fe²⁺,Mn²⁺)Al₆(Si₆O₁₈)(BO₃)₃(OH)₄: el B en anillos borosilicatados explica la conducción piro/piezoeléctrica clásica de la turmalina"},
+rubi:{s:"4.CB.35",d:"4.3.1.1",pe:[3.98,4.00],cl:"Nulo; partición basal y romboédrica (orientaciones débiles)",fr:"Concoidea a desigual",te:"Quebradizo pese a dureza 9 (sin clivaje verdadero)",di:"Transparente a translúcido (gemas); opaco en masas",ha:"Prismático hexagonal («barril»), tabular grueso; en mármoles metamórficos",ma:"Polisintética (lamelas paralelas al basal, visibles en lámina)",ir:"1.762–1.770",bi:"0.008–0.010 (baja)",op:"Uniaxial (−)",pl:"FUERTE: rojo ↔ rojo-anaranjado/marrón rojizo (usado para orientar gemas)",fl:"Roja intensa (UV onda larga) por Cr³⁺: fluorescencia diagnóstica en luz negra de campo",mg:"No; variedades ricas en Fe levemente",hcl:"Inerte (solo H₂SO₄ caliente lo ataca)",gen:"Metamórfico en mármoles dolomíticos (Asia), basáltico xenocrístico (SE de Asia, África), placeres aluviales secundarios",par:"Calcita/dolomita, espinela roja o verde, zafiro (mismo corindón), flogopita; en Ecuador los corindones son raros y mayormente metamórficos de contacto",qui:"Al₂O₃ corindón con Cr³⁺ (0.1–1%) sustituyendo Al³⁺: el mismo mineral que el zafiro; Fe bajo = rojo puro, Fe alto = oscuro"}
+};
+const TECH_GROUPS = [
+ ["Clasificación y cristalografía",[["s","Sistema Strunz (10ª ed.)"],["d","Clasificación Dana"],["ha","Hábito cristalino"],["ma","Maclado"]]],
+ ["Propiedades físicas",[["pe","Peso específico (g/cm³)"],["cl","Clivaje / exfoliación"],["fr","Fractura"],["te","Tenacidad"],["di","Diafanidad"],["mg","Magnetismo"],["hcl","Reacción con HCl"]]],
+ ["Propiedades ópticas",[["ir","Índice de refracción"],["bi","Birrefringencia"],["op","Sistema óptico / signo"],["pl","Pleocroísmo"],["fl","Fluorescencia"]]],
+ ["Génesis y química",[["gen","Génesis / ambiente geológico"],["par","Paragénesis (asociación)"],["qui","Química, sustituciones y cromóforos"]]]
+];
+function peStr(t){ return t && t.pe ? t.pe[0].toFixed(2)===t.pe[1].toFixed(2) ? t.pe[0].toFixed(2) : t.pe[0].toFixed(2)+" – "+t.pe[1].toFixed(2) : "—"; }
+function techTables(id){
+  const t=TECH[id]; const mx=byId(id);
+  if(!t){ if(!mx) return ""; const rows=[["Grupo / clase",mx.grupo],["Sistema cristalino",mx.sistema],["Dureza (Mohs)",mx.dureza+" / 10"],["Color",mx.color],["Color de raya",mx.raya],["Brillo",mx.brillo],["Abundancia",mx.rareza]]; return `<div class="tech-group"><h4>Ficha técnica resumida — base de datos ampliada</h4><table class="tech-table">${rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(String(r[1]))}</td></tr>`).join("")}</table><p class="note-sm">Mineral de la base ampliada: se muestran sistema, dureza, raya y brillo — las propiedades determinativas de campo. Los 22 minerales nucleares conservan ficha óptica y cristalográfica completa (IR, birrefringencia, Strunz/Dana, PE).</p></div>`; }
+  const t2=t;
+  return TECH_GROUPS.map(([title,rows])=>{
+    const body=rows.map(([k,label])=>`<tr><th>${label}</th><td>${k==="pe"?esc(peStr(t)):esc(t[k]||"—")}</td></tr>`).join("");
+    return `<div class="tech-group"><h4>${esc(title)}</h4><table class="tech-table">${body}</table></div>`;
+  }).join("");
+}
+
+
+const COLOR_FAMS = [
+  {id:"blanco",label:"Blanco / incoloro",dot:"#e8e4d8"},
+  {id:"amarillo",label:"Amarillo / dorado",dot:"#e9c33c"},
+  {id:"rojo",label:"Rojo",dot:"#c0392b"},
+  {id:"rosa",label:"Rosa",dot:"#e98aa8"},
+  {id:"violeta",label:"Violeta",dot:"#8e6cc8"},
+  {id:"azul",label:"Azul",dot:"#3d7bd9"},
+  {id:"verde",label:"Verde",dot:"#3da35d"},
+  {id:"gris",label:"Gris / plateado",dot:"#9aa5ad"},
+  {id:"negro",label:"Negro",dot:"#333"},
+];
+
+/* ================= ESTADO ================= */
+let state = { group:"Todos", color:"", query:"", sort:"nombre", selected:null,
+  idColor:null, idHard:null, idShine:null, photoColorFam:null };
+let collection = loadColl();
+let quiz = { score:0, streak:0, current:null, answered:false };
+try { quiz.score = +(localStorage.getItem("mineralia-quiz")||0); } catch(e){}
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function byId(id){ return MINERALS.find(m=>m.id===id); }
+function crystalHTML(m, cls=""){
+  return `<div class="crystal c1 ${cls}" style="background:linear-gradient(160deg,${m.c1},${m.c2})"></div>
+          <div class="crystal c2 ${cls}" style="background:linear-gradient(160deg,${m.c2},${m.c1})"></div>
+          <div class="crystal c3 ${cls}" style="background:linear-gradient(160deg,${m.c1},${m.c2})"></div>`;
+}
+
+/* ================= NAVEGACIÓN ================= */
+function showView(v){
+  ["explorar","identificar","rocas","coleccion","lab","quiz"].forEach(x=>{
+    $("#view-"+x).classList.toggle("hidden", x!==v);
+  });
+  $$(".bottomnav button").forEach(b=>b.classList.toggle("on", b.dataset.nav===v));
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(v==="quiz" && !quiz.current) nextQuiz();
+  if(v==="coleccion") renderCollection();
+}
+$$("[data-nav]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.nav)));
+
+/* ================= EXPLORAR ================= */
+function groups(){ return ["Todos", ...new Set(MINERALS.map(m=>m.grupo))]; }
+function renderGroupChips(){
+  $("#groupFilters").innerHTML = groups().map(g=>
+    `<button type="button" class="chip ${state.group===g?"on":""}" data-group="${esc(g)}">${esc(g)}</button>`).join("");
+  $$("#groupFilters .chip").forEach(c=>c.addEventListener("click",()=>{ state.group=c.dataset.group; renderGroupChips(); renderGrid(); }));
+}
+function renderColorOptions(){
+  $("#colorFilter").innerHTML = `<option value="">🎨 Todos los colores</option>` +
+    COLOR_FAMS.map(c=>`<option value="${c.id}">${c.label}</option>`).join("");
+}
+function filteredMinerals(){
+  let list = MINERALS.filter(m =>
+    (state.group==="Todos" || m.grupo===state.group) &&
+    (!state.color || m.colorFam===state.color) &&
+    (!state.query || (m.nombre+" "+m.formula+" "+m.color+" "+m.grupo).toLowerCase().includes(state.query))
+  );
+  if(state.sort==="nombre") list.sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+  if(state.sort==="dureza-desc") list.sort((a,b)=>b.dureza-a.dureza);
+  if(state.sort==="dureza-asc") list.sort((a,b)=>a.dureza-b.dureza);
+  return list;
+}
+function renderGrid(){
+  const list = filteredMinerals();
+  $("#resultCount").textContent = list.length+" de "+MINERALS.length+" minerales";
+  $("#noResults").classList.toggle("hidden", list.length>0);
+  $("#mineralGrid").innerHTML = list.map(m=>`
+    <button type="button" class="card" data-open="${m.id}" aria-label="Ver ${esc(m.nombre)}">
+      <div class="card-visual" style="background:linear-gradient(150deg,${m.c1}33,#f7f2e4 70%),linear-gradient(150deg,#ffffff,#efe8d5)">
+        ${crystalHTML(m)}<span class="rarity">${esc(m.rareza)}</span>
+      </div>
+      <div class="card-body">
+        <h3>${esc(m.nombre)}</h3><span class="formula">${esc(m.formula)}</span>
+        <p>${esc(m.desc)}</p>
+        <div class="card-meta"><span class="tag">💪 Mohs ${m.dureza}</span><span class="tag teal">${esc(m.color)}</span><span class="tag gem">${esc(m.grupo)}</span></div>
+      </div>
+    </button>`).join("");
+  $$("#mineralGrid [data-open]").forEach(b=>b.addEventListener("click",()=>openMineral(b.dataset.open,true)));
+}
+function openMineral(id, scroll){
+  const m = byId(id); if(!m) return;
+  state.selected = id;
+  const inColl = collection.some(c=>c.mineralId===id);
+  $("#detailHost").innerHTML = `
+  <article class="detail" id="detailPanel">
+    <div class="detail-head">
+      <div class="detail-visual" style="background:linear-gradient(150deg,${m.c1}55,#f7f2e4 75%)">${crystalHTML(m)}</div>
+      <div class="detail-info">
+        <h2>${esc(m.nombre)}</h2><span class="formula">${esc(m.formula)} · ${esc(m.grupo)}</span>
+        <p>${esc(m.desc)}</p>
+      </div>
+    </div>
+    <div class="props">
+      <div class="prop"><span>Color</span><b>${esc(m.color)}</b></div>
+      <div class="prop"><span>Dureza (Mohs)</span><b>${m.dureza} / 10</b></div>
+      <div class="prop"><span>Color de raya</span><b>${esc(m.raya)}</b></div>
+      <div class="prop"><span>Brillo</span><b>${esc(m.brillo)}</b></div>
+      <div class="prop"><span>Sistema cristalino</span><b>${esc(m.sistema)}</b></div>
+      <div class="prop"><span>Abundancia</span><b>${esc(m.rareza)}</b></div>
+    </div>
+    <details class="tech-details" id="techSheet"><summary>🔬 Ficha técnica mineralógica y geológica — clic para desplegar (Strunz · peso específico · clivaje · óptica · génesis)</summary>${techTables(m.id)}</details>
+    <div class="curiosidad">💡 <b>¿Sabías que…?</b> ${esc(m.dato)}</div>
+    <div class="detail-actions">
+      <button class="btn btn-primary" id="addToCollBtn">${inColl ? "✓ Ya está en tu colección · Agregar otro" : "🎒 Agregar a mi colección"}</button>
+      <button class="btn btn-ghost" id="closeDetailBtn">Cerrar</button>
+    </div>
+  </article>`;
+  $("#addToCollBtn").addEventListener("click",()=>{ addToCollection(id,"",""); openMineral(id,false); });
+  $("#closeDetailBtn").addEventListener("click",()=>{ $("#detailHost").innerHTML=""; state.selected=null; });
+  if(scroll) $("#detailPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderEcuador(){
+  $("#ecuadorGrid").innerHTML = MINERALS.filter(m=>m.ecuador).map(m=>`
+    <button type="button" class="ec-card" data-open-ec="${m.id}"><b>${esc(m.nombre)}</b><span>${esc(m.color)} · Mohs ${m.dureza} — ${esc(m.formula)}</span></button>`).join("");
+  $$("#ecuadorGrid [data-open-ec]").forEach(b=>b.addEventListener("click",()=>{ showView("explorar"); openMineral(b.dataset.openEc,true); }));
+}
+$("#searchForm").addEventListener("submit",e=>e.preventDefault());
+$("#searchInput").addEventListener("input",e=>{ state.query=e.target.value.trim().toLowerCase(); renderGrid(); });
+$("#colorFilter").addEventListener("change",e=>{ state.color=e.target.value; renderGrid(); });
+$("#sortSelect").addEventListener("change",e=>{ state.sort=e.target.value; renderGrid(); });
+$$("[data-quick]").forEach(b=>b.addEventListener("click",()=>{
+  const q=b.dataset.quick;
+  if(q==="ecuador"){ $("#ecuador").scrollIntoView({behavior:"smooth"}); return; }
+  $("#searchInput").value=q; state.query=q; renderGrid(); openMineral(MINERALS.find(m=>m.nombre.toLowerCase().includes(q))?.id||"",true);
+}));
+
+/* ================= IDENTIFICAR ================= */
+function renderIdChoices(){
+  $("#colorChoices").innerHTML = COLOR_FAMS.map(c=>
+    `<button type="button" class="choice" data-color="${c.id}"><span class="swatch" style="background:${c.dot};width:13px;height:13px;box-shadow:none"></span> ${c.label}</button>`).join("");
+  $$("#colorChoices .choice").forEach(b=>b.addEventListener("click",()=>{
+    $$("#colorChoices .choice").forEach(x=>x.classList.toggle("on",x===b));
+    state.idColor = state.idColor===b.dataset.color ? null : b.dataset.color;
+    b.classList.toggle("on", state.idColor!==null);
+  }));
+  bindChoiceGroup("#hardChoices", v=>state.idHard=v);
+  bindChoiceGroup("#shineChoices", v=>state.idShine=v);
+}
+function bindChoiceGroup(sel, setter){
+  $$(sel+" .choice").forEach(b=>b.addEventListener("click",()=>{
+    const was = b.classList.contains("on");
+    $$(sel+" .choice").forEach(x=>x.classList.remove("on"));
+    if(!was) b.classList.add("on");
+    setter(was?null:b.dataset.v);
+  }));
+}
+function classifyColor(r,g,b){
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn;
+  if(mx>238 && d<18) return {fam:"blanco",label:"Blanco / incoloro"};
+  if(mx<70) return {fam:"negro",label:"Negro"};
+  if(d<26) return mx>180 ? {fam:"gris",label:"Gris / plateado"} : {fam:"gris",label:"Gris oscuro"};
+  let h;
+  if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4;
+  h*=60; if(h<0) h+=360;
+  const sat=d/mx;
+  if(h<18||h>=345) return sat>0.25?{fam:"rojo",label:"Rojo"}:{fam:"rosa",label:"Rosa"};
+  if(h<45) return {fam: mx>170?"amarillo":"rosa",label: mx>170?"Amarillo / dorado":"Naranja"};
+  if(h<70) return {fam:"amarillo",label:"Amarillo / dorado"};
+  if(h<165) return {fam:"verde",label:"Verde"};
+  if(h<255) return {fam:"azul",label:"Azul"};
+  if(h<290) return {fam:"violeta",label:"Violeta"};
+  return {fam:"rosa",label:"Rosa"};
+}
+function handlePhoto(file){
+  if(!file) return;
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = ()=>{
+    try{
+      const c=document.createElement("canvas"); const S=60;
+      c.width=S; c.height=Math.max(1,Math.round(S*img.height/img.width));
+      const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,c.width,c.height);
+      const data=ctx.getImageData(0,0,c.width,c.height).data;
+      let r=0,g=0,b=0,n=0;
+      for(let i=0;i<data.length;i+=16){ r+=data[i]; g+=data[i+1]; b+=data[i+2]; n++; }
+      r=Math.round(r/n); g=Math.round(g/n); b=Math.round(b/n);
+      const cl=classifyColor(r,g,b);
+      state.photoColorFam = cl.fam;
+      $("#photoPreview").src=url;
+      $("#dropEmpty").classList.add("hidden");
+      $("#dropPreview").classList.remove("hidden");
+      $("#domColorName").textContent = cl.label;
+      $("#domSwatch").style.background = `rgb(${r},${g},${b})`;
+    }catch(e){ state.photoColorFam=null; }
+  };
+  img.src=url;
+}
+$("#photoInput").addEventListener("change",e=>handlePhoto(e.target.files[0]));
+$("#photoReset").addEventListener("click",resetPhoto);
+function resetPhoto(){
+  state.photoColorFam=null; $("#photoInput").value="";
+  $("#dropEmpty").classList.remove("hidden"); $("#dropPreview").classList.add("hidden");
+}
+const dz=$("#dropzone");
+["dragover","dragenter"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.borderColor="#b7791f";}));
+["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.borderColor="";}));
+dz.addEventListener("drop",e=>handlePhoto(e.dataTransfer.files[0]));
+dz.addEventListener("click",e=>{ if(e.target.id==="photoPreview") $("#photoInput").click(); });
+
+function hardBand(h){ return h<3?"blando":h<=5.5?"medio":"duro"; }
+function shineBand(s){ s=s.toLowerCase(); if(s.includes("metálico"))return"metalico"; if(s.includes("nacarado")||s.includes("sedoso"))return"nacarado"; if(s.includes("terroso")||s.includes("grasoso"))return"terroso"; return"vitreo"; }
+function scoreMineral(m){
+  let pts=0, max=0;
+  if(state.idColor){ max+=3; if(m.colorFam===state.idColor) pts+=3; }
+  if(state.photoColorFam){ max+=2; if(m.colorFam===state.photoColorFam) pts+=2; }
+  if(state.idHard){ max+=2; if(hardBand(m.dureza)===state.idHard) pts+=2; }
+  if(state.idShine){ max+=2; if(shineBand(m.brillo)===state.idShine) pts+=2; }
+  return max? pts/max : 0;
+}
+$("#identifyBtn").addEventListener("click",()=>{
+  if(!state.idColor && !state.photoColorFam && !state.idHard && !state.idShine){
+    $("#identifyResults").innerHTML = `<div class="empty-note" style="margin-top:18px">👆 Elige al menos una pista: sube una foto, un color, la dureza o el brillo.</div>`; return;
+  }
+  const ranked = MINERALS.map(m=>({m,s:scoreMineral(m)})).filter(x=>x.s>0)
+    .sort((a,b)=>b.s-a.s || b.m.dureza-a.m.dureza).slice(0,5);
+  $("#identifyResults").innerHTML = `<h3 style="margin:24px 0 4px">Candidatos más probables</h3>
+    <p style="color:var(--ink2);margin:0 0 6px;font-size:14px;line-height:1.55">Verifica el <b>color de raya</b> y la <b>dureza</b> de la ficha antes de concluir. Toca un candidato para verlo.</p>
+    <div class="result-list">${ranked.map(({m,s})=>`
+      <button type="button" class="result" data-idopen="${m.id}">
+        <div class="mini crystal" style="background:linear-gradient(160deg,${m.c1},${m.c2})"></div>
+        <div><h4>${esc(m.nombre)} <span style="color:var(--copper);font-size:13px">${esc(m.formula)}</span></h4>
+        <p>${esc(m.color)} · Mohs ${m.dureza} · Raya ${esc(m.raya)} · ${esc(m.brillo)}</p></div>
+        <div class="match"><b>${Math.round(s*100)}%</b><span>coincidencia</span><div class="bar"><i style="width:${Math.round(s*100)}%"></i></div></div>
+      </button>`).join("") || `<div class="empty-note">Sin coincidencias con esas pistas. Prueba agregando otra.</div>`}</div>`;
+  $$("#identifyResults [data-idopen]").forEach(b=>b.addEventListener("click",()=>{ showView("explorar"); openMineral(b.dataset.idopen,true); }));
+});
+$("#identifyReset").addEventListener("click",()=>{
+  state.idColor=state.idHard=state.idShine=null;
+  $$(".choice.on").forEach(x=>x.classList.remove("on"));
+  resetPhoto(); $("#identifyResults").innerHTML="";
+});
+
+/* ================= COLECCIÓN ================= */
+function loadColl(){ try{ return JSON.parse(localStorage.getItem("mineralia-coll")||"[]"); }catch(e){ return []; } }
+function saveColl(){ try{ localStorage.setItem("mineralia-coll",JSON.stringify(collection)); }catch(e){} updateCollBadges(); }
+function addToCollection(id, origin, note){
+  const ex=collection.find(c=>c.mineralId===id);
+  if(ex){ ex.qty++; if(origin) ex.origin=origin; if(note) ex.note=note; }
+  else collection.unshift({mineralId:id, qty:1, origin:origin||"", note:note||"", added:Date.now()});
+  saveColl();
+}
+function updateCollBadges(){
+  const pieces=collection.reduce((a,c)=>a+c.qty,0);
+  $("#collBadge").textContent=pieces;
+  $("#statColl").textContent=pieces;
+  $("#collSpecies").textContent=collection.length;
+  $("#collPieces").textContent=pieces;
+  $("#collQuiz").textContent=quiz.score;
+}
+function renderCollection(){
+  updateCollBadges();
+  $("#collEmpty").classList.toggle("hidden", collection.length>0);
+  $("#collList").innerHTML = collection.map((c,i)=>{
+    const m=byId(c.mineralId); if(!m) return "";
+    return `<div class="coll-item">
+      <div class="mini crystal" style="background:linear-gradient(160deg,${m.c1},${m.c2})"></div>
+      <div><h4>${esc(m.nombre)}</h4><p>${esc(m.color)} · Mohs ${m.dureza}${c.origin?" · 📍 "+esc(c.origin):""}${c.note?" · “"+esc(c.note)+"”":""}</p></div>
+      <div class="qty">
+        <button type="button" data-dec="${i}" aria-label="Quitar uno">−</button><b>${c.qty}</b><button type="button" data-inc="${i}" aria-label="Agregar uno">+</button>
+      </div>
+      <button type="button" class="iconbtn" data-open-c="${m.id}" title="Ver ficha" aria-label="Ver ficha">🔍</button>
+      <button type="button" class="iconbtn" data-del="${i}" title="Eliminar" aria-label="Eliminar">🗑️</button>
+    </div>`;
+  }).join("");
+  $$("[data-inc]").forEach(b=>b.addEventListener("click",()=>{ collection[+b.dataset.inc].qty++; saveColl(); renderCollection(); }));
+  $$("[data-dec]").forEach(b=>b.addEventListener("click",()=>{ const i=+b.dataset.dec; collection[i].qty--; if(collection[i].qty<=0) collection.splice(i,1); saveColl(); renderCollection(); }));
+  $$("[data-del]").forEach(b=>b.addEventListener("click",()=>{ collection.splice(+b.dataset.del,1); saveColl(); renderCollection(); }));
+  $$("[data-open-c]").forEach(b=>b.addEventListener("click",()=>{ showView("explorar"); openMineral(b.dataset.openC,true); }));
+}
+$("#addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=$("#addMineral").value; if(!id) return;
+  addToCollection(id, $("#addOrigin").value.trim(), $("#addNote").value.trim());
+  $("#addOrigin").value=""; $("#addNote").value="";
+  renderCollection();
+});
+$("#exportBtn").addEventListener("click",()=>{
+  const txt = collection.length
+    ? "MI COLECCIÓN DE MINERALES — MineralIA\n" + "=".repeat(44) + "\n\n" +
+      collection.map(c=>{const m=byId(c.mineralId);return `• ${m?m.nombre:c.mineralId} ×${c.qty}${m?" ("+m.formula+", "+m.color+", Mohs "+m.dureza+")":""}${c.origin?" — Origen: "+c.origin:""}${c.note?" — "+c.note:""}`;}).join("\n") +
+      `\n\nTotal: ${collection.reduce((a,c)=>a+c.qty,0)} ejemplares de ${collection.length} especies.`
+    : "Mi colección está vacía todavía.";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));
+  a.download="mi-coleccion-minerales.txt"; a.click(); URL.revokeObjectURL(a.href);
+});
+
+/* ================= QUIZ ================= */
+function nextQuiz(){
+  quiz.answered=false;
+  let m; do{ m=MINERALS[Math.floor(Math.random()*MINERALS.length)]; }while(quiz.current && m.id===quiz.current.id);
+  quiz.current=m;
+  $("#quizCrystal").style.background=`linear-gradient(160deg,${m.c1},${m.c2})`;
+  $("#quizCrystal").className="crystal c1";
+  // clip-path ya está en .crystal; el fondo va al div
+  const others=MINERALS.filter(x=>x.id!==m.id).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[m,...others].sort(()=>Math.random()-0.5);
+  $("#quizHint").textContent = `Pista: color ${m.color.toLowerCase()} · brillo ${m.brillo.toLowerCase()} · fórmula ${m.formula} · grupo ${m.grupo.toLowerCase()}.`;
+  $("#quizFeedback").textContent="";
+  $("#quizNext").classList.add("hidden");
+  $("#quizOpts").innerHTML = opts.map(o=>`<button type="button" data-quiz="${o.id}">${esc(o.nombre)}</button>`).join("");
+  $$("#quizOpts button").forEach(b=>b.addEventListener("click",()=>{
+    if(quiz.answered) return; quiz.answered=true;
+    const ok=b.dataset.quiz===m.id;
+    b.classList.add(ok?"ok":"bad");
+    if(!ok) $(`#quizOpts button[data-quiz="${m.id}"]`)?.classList.add("ok");
+    $$("#quizOpts button").forEach(x=>x.disabled=true);
+    if(ok){ quiz.score++; quiz.streak++; }
+    else quiz.streak=0;
+    try{localStorage.setItem("mineralia-quiz",quiz.score);}catch(e){}
+    updateCollBadges();
+    $("#quizScore").textContent=`Puntaje: ${quiz.score} · Racha: ${quiz.streak} 🔥`;
+    $("#quizFeedback").innerHTML = ok
+      ? `🎉 ¡Correcto! Es <b>${esc(m.nombre)}</b>. ${esc(m.dato)}`
+      : `🪨 Era <b>${esc(m.nombre)}</b> (${esc(m.formula)}). ${esc(m.dato)}`;
+    $("#quizNext").classList.remove("hidden");
+  }));
+  $("#quizScore").textContent=`Puntaje: ${quiz.score} · Racha: ${quiz.streak} 🔥`;
+}
+$("#quizNext").addEventListener("click",nextQuiz);
+
+/* ================= LABORATORIO TÉCNICO ================= */
+/* Densidad por Arquímedes */
+$("#densityBtn").addEventListener("click",()=>{
+  const air=parseFloat($("#dAir").value), wat=parseFloat($("#dWater").value);
+  const out=$("#densityResult");
+  if(!(air>0)||!(wat>=0)||wat>=air){ out.innerHTML=`<div class="empty-note" style="margin-top:12px">⚠️ Revisa los datos: la masa en agua debe ser menor que al aire (y mayor que 0).</div>`; return; }
+  const rho=air/(air-wat);
+  const nearest=MINERALS.map(m=>{ const t=TECH[m.id]; if(!t) return null;
+    const [lo,hi]=t.pe; const dist=rho<lo?lo-rho:rho>hi?rho-hi:0;
+    return {m,dist,pe:peStr(t)}; }).filter(Boolean).sort((a,b)=>a.dist-b.dist).slice(0,5);
+  out.innerHTML=`<div class="bigresult">ρ ≈ ${rho.toFixed(2)} g/cm³</div>
+    <p style="color:var(--ink2);margin:0 0 8px;line-height:1.5">Candidatos por peso específico (verifica con raya, dureza y clivaje de la ficha):</p>
+    <div class="result-list" style="margin-top:0">${nearest.map(({m,dist,pe})=>`
+      <button type="button" class="result" data-labopen="${m.id}">
+        <div class="mini crystal" style="background:linear-gradient(160deg,${m.c1},${m.c2})"></div>
+        <div><h4>${esc(m.nombre)}</h4><p>PE ${esc(pe)} · ${esc(m.color)} · Mohs ${m.dureza} · ${esc(m.brillo)}</p></div>
+        <div class="match"><b>${dist===0?"✓":esc(dist.toFixed(2))}</b><span>${dist===0?"en el rango":"fuera del rango"}</span></div>
+      </button>`).join("")}</div>`;
+  $$('#densityResult [data-labopen]').forEach(b=>b.addEventListener("click",()=>{ showView("explorar"); openMineral(b.dataset.labopen,true); }));
+});
+/* Clave dicotómica */
+const CLAVE={
+ start:{q:"1 · ¿El mineral tiene brillo metálico intenso (opaco, refleja como metal)?",opts:[["Sí, metálico","metal"],["No, no metálico (vítreo, nacarado, terroso…)","nometal"]]},
+ metal:{q:"2 · ¿El color de su raya es rojo intenso?",opts:[["Sí",{r:"hematita",w:"Raya roja («del griego haima = sangre») + brillo metálico/submetálico. Descártala de la magnetita: la hematita no se pega al imán."}],["No","metal2"]]},
+ metal2:{q:"3 · ¿Lo atrae un imán común al acercarlo?",opts:[["Sí, claramente",{r:"magnetita",w:"Magnetismo ferrimagnético + octaedros negros = magnetita, la mena clásica de Fe."}],["No","metal3"]]},
+ metal3:{q:"4 · Aspecto del mineral metálico:",opts:[["Cubos dorados pálidos, muy duros, estrías perpendiculares en las caras",{r:"pirita",w:"Dureza 6–6.5 y raya negro-verdosa: la pirita no se deforma. El oro sí se raya y se aplana."}],["Amarillo intenso, blando, se deforma con una punta",{r:"oro",w:"Maleabilidad + densidad ~19: el oro verdadero es pesadísimo para su tamaño y se aplana sin romperse."}],["Cubos gris plomo, pesadísimo, raya gris plomiza",{r:"galena",w:"Clivaje cúbico perfecto y PE 7.6: la galena se parte en cubitos. Principal mena de Pb (y Ag)."}],["Blanco plateado, maleable, con zonas oscuras de empañamiento",{r:"plata",w:"Plata nativa: se oscurece a Ag₂S en aire sulfurado y se disuelve en HNO₃ (prueba clásica, solo en laboratorio)."}]]},
+ nometal:{q:"2 · ¿Efervesce con HCl diluido en frío (o vinagre caliente fue suficiente)?",opts:[["Sí, burbujea (carbonato)","carb"],["No efervesce","ncarb"]]},
+ carb:{q:"3 · Color del carbonato:",opts:[["Azul intenso",{r:"azurita",w:"Azul profundo de Cu hidratado. En la zona de oxidación de un yacimiento de cobre, junto a malaquita y cuprita."}],["Verde, a menudo con bandas concéntricas",{r:"malaquita",w:"Bandas botroidales verdes de Cu₂CO₃(OH)₂: clásico en la zona de oxidación cuprífera."}],["Incoloro / blanco / miel, se parte en rombos y lo raya una moneda",{r:"calcita",w:"Clivaje romboédrico perfecto + efervescencia fría = calcita. Si no efervesce en frío pero sí en caliente, sospecha dolomita."}]]},
+ ncarb:{q:"3 · ¿La uña lo raya fácilmente (Mohs < 2.5)?",opts:[["Sí, muy blando","blando"],["No","duro"]]},
+ blando:{q:"4 · Aspecto del mineral blando:",opts:[["Láminas flexibles y ELÁSTICAS transparentes",{r:"mica",w:"Exfoliación basal perfecta con láminas elásticas = moscovita. El yeso también exfolia, pero sus láminas son inelásticas."}],["Láminas nacaradas inelásticas o masas fibrosas blancas",{r:"yeso",w:"Mohs 2, clivaje {010} en láminas inelásticas y maclas «punta de flecha»: yeso. Se raya con la uña."}],["Cubos cúbicos incoloros/blancos de ambiente salino",{r:"halita",w:"Clivaje cúbico perfecto a 90°, PE 2.17, evaporítica: halita (sal gema). Disuelve completamente en agua."}],["Amarillo vivo, olor a huevo podrido, junto a fumarolas",{r:"azufre",w:"Sublimación volcánica: azufre nativo, PE 2.07, se funde a baja T y huele a sulfuro al frotarlo."}]]},
+ duro:{q:"4 · ¿Raya el vidrio (Mohs > 5.5)?",opts:[["Sí, raya el vidrio","duro2"],["No: dureza intermedia 3–5.5 y cubos verde/violeta que brillan con UV",{r:"fluorita",w:"Clivaje octaédrico perfecto {111} (fragmentos octaédricos) + fluorescencia violeta/verde: fluorita, la especie que da nombre a la fluorescencia."}]]},
+ duro2:{q:"5 · Color y hábito del mineral duro:",opts:[["Negro, prismas estriados longitudinalmente",{r:"turmalina-negra",w:"Chorlo: prismas trigionales negros, pleocroísmo extremo incoloro↔casi negro en lámina fina. El mineral: turmalina (grupo)."}],["Verde oliva, granular, en rocas volcánicas oscuras",{r:"olivino",w:"Granos verde oliva de Fo-Fa en basaltos/peridotitas. Su PE variable (3.2–4.4) sigue la solución sólida Mg↔Fe."}],["Rojo, dureza 9, fluoresce rojo con luz negra",{r:"rubi",w:"Corindón con Cr³⁺: pleocroísmo rojo↔rojo-anaranjado y fluorescencia roja diagnóstica con UV onda larga."}],["Azul celeste, dureza 8, frágil por clivaje basal",{r:"topacio",w:"¡Cuidado al manipular! El topacio es duro (8) pero se parte por su clivaje basal perfecto {001}."}],["Vítreo hexagonal incoloro, violeta o rosado con romboedro terminal",{r:"cuarzo",w:"Prismas hexagonales + romboedro: familia del cuarzo. Violeta = amatista, rosa = cuarzo rosa, incoloro = cristal de roca."}]]}
+};
+let claveNode="start";
+function renderClave(){
+  const box=$("#claveBox"); const n=CLAVE[claveNode];
+  if(!n){ box.innerHTML=""; return; }
+  if(typeof n==="object" && n.r){
+    const m=byId(n.r);
+    box.innerHTML=`<div class="empty-note" style="text-align:left">
+      <b style="font-size:18px">Determinación: ${esc(m.nombre)}</b><br><span style="color:var(--ink2);line-height:1.55">${esc(n.w)}</span>
+      <div style="margin-top:12px;display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="claveOpen" style="padding:11px 18px">Ver ficha técnica</button>
+        <button class="btn btn-ghost" id="claveRestart" style="padding:11px 18px">↺ Reiniciar clave</button></div></div>`;
+    $("#claveOpen").addEventListener("click",()=>{ showView("explorar"); openMineral(m.id,true); });
+    $("#claveRestart").addEventListener("click",()=>{ claveNode="start"; renderClave(); });
+    return;
+  }
+  box.innerHTML=`<div class="clave-q">${esc(n.q)}</div><div class="clave-opts">
+    ${n.opts.map((o,i)=>`<button type="button" data-clave="${i}">${esc(o[0])}</button>`).join("")}</div>
+    <button class="btn btn-ghost" id="claveRestart2" style="margin-top:10px;padding:9px 16px">↺ Reiniciar</button>`;
+  $$("#claveBox [data-clave]").forEach(b=>b.addEventListener("click",()=>{ const nxt=n.opts[+b.dataset.clave][1]; claveNode=nxt; renderClave(); }));
+  $("#claveRestart2").addEventListener("click",()=>{ claveNode="start"; renderClave(); });
+}
+/* Escala de Mohs */
+const MOHS=[[1,"Talco","Capa de polvo; el mineral más blando conocido"],[2,"Yeso","Lo raya la uña"],[3,"Calcita","Lo raya una moneda de cobre"],[4,"Fluorita","Lo raya un cuchillo con facilidad"],[5,"Apatito","Lo raya (justo) una navaja; referencia de laboratorio"],[6,"Feldespato (ortosa)","Lo raya la lima de acero; el vidrio ya no lo raya fácil"],[7,"Cuarzo","Raya el vidrio; no lo raya el acero"],[8,"Topacio","Raya el cuarzo (¡pero ojo con su clivaje basal!)"],[9,"Corindón (rubí/zafiro)","Solo lo rayan el diamante y él mismo"],[10,"Diamante","El material natural más duro; solo lo raya otro diamante"]];
+function renderMohs(sel){
+  $("#mohsScale").innerHTML=MOHS.map(([n,name])=>`<button type="button" class="mohs-cell ${sel===n?"on":""}" data-mohs="${n}">${n}<small>${esc(name.split(" ")[0])}</small></button>`).join("");
+  $$("#mohsScale [data-mohs]").forEach(b=>b.addEventListener("click",()=>renderMohs(+b.dataset.mohs)));
+  if(sel==null){ $("#mohsInfo").textContent="Toca un grado de la escala para ver la prueba de rayado y los minerales de la app en ese rango."; return; }
+  const [n,name,desc]=MOHS.find(x=>x[0]===sel);
+  const inApp=MINERALS.filter(m=>Math.round(m.dureza)===sel).map(m=>m.nombre);
+  const softer=MOHS.filter(x=>x[0]<sel).map(x=>x[1].split(" (")[0]).join(", ");
+  const harder=MOHS.filter(x=>x[0]>sel).map(x=>x[1].split(" (")[0]).join(", ");
+  $("#mohsInfo").innerHTML=`<b style="font-size:17px">Mohs ${sel} — ${esc(name)}</b><br><span style="line-height:1.6">${esc(desc)}.<br>🔪 <b>Raya a:</b> ${esc(softer||"— (es el más blando)")}.<br>🪨 <b>Lo rayan:</b> ${esc(harder||"— (nada en la Tierra lo raya, solo otro diamante)")}.${inApp.length?`<br>◆ <b>En esta app:</b> ${esc(inApp.join(", "))}.`:""}</span>`;
+}
+/* Comparador */
+function renderCompare(){
+  const a=byId($("#compA").value), b=byId($("#compB").value);
+  if(!a||!b) return;
+  const ta=TECH[a.id], tb=TECH[b.id];
+  const rows=[["Fórmula",a.formula,b.formula],["Grupo / clase Strunz",a.grupo+" · "+(ta?ta.s:"—"),b.grupo+" · "+(tb?tb.s:"—")],["Clasificación Dana",ta?ta.d:"—",tb?tb.d:"—"],["Sistema cristalino",a.sistema,b.sistema],["Dureza (Mohs)",a.dureza,b.dureza],["Peso específico",peStr(ta),peStr(tb)],["Clivaje",ta?ta.cl:"—",tb?tb.cl:"—"],["Índice de refracción",ta?ta.ir:"—",tb?tb.ir:"—"],["Birrefringencia",ta?ta.bi:"—",tb?tb.bi:"—"],["Sistema óptico",ta?ta.op:"—",tb?tb.op:"—"],["Pleocroísmo",ta?ta.pl:"—",tb?tb.pl:"—"],["Génesis",ta?ta.gen:"—",tb?tb.gen:"—"]];
+  $("#compResult").innerHTML=`<table class="comp-table"><tr><th>Propiedad</th><th>${esc(a.nombre)}</th><th>${esc(b.nombre)}</th></tr>${rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</table>`;
+}
+$("#compBtn").addEventListener("click",renderCompare);
+
+/* ================= ROCAS ================= */
+const ROCKS=[
+{id:"granito",nombre:"Granito",tipo:"Ignea",tex:"Fanerítica (grano grueso visible), equigranular a porfírica",est:"Masiva, sin foliación; diaclasado en bloques",comp:[["Cuarzo",25],["Feldespato potásico",35],["Plagioclasa",35],["Biotita/anfíbol",5]],clas:"Streckeisen QAPF: Q 20–60%, P/(A+P) < 65 · plutónica félsica",gen:"Intrusión de magma félsico en la corteza (batolitos); enfriamiento lento a varios km de profundidad → cristales grandes al crecer sin nucleación masiva",amb:"Plutones y batolitos de raíz de arco / orógeno (raíces andinas y cordilleranas)",prot:"— (cristalización directa de magma)",gra:"Cristalización magmática ~700–900 °C; desvitrificación posterior rara",ec:"Granitoides cretácico-terciarios de las cordilleras ecuatorianas vinculados al arco magmático andino",uso:"Construcción y ornamentación; materia prima de áridos; el «granito» comercial incluye sienitas y dioritas pulidas",clave:"Félsico claro con cuarzo vítreo hialino reconocible entre feldespatos rosados/blancos y puntos negros de mica.",c1:"#e9e2d0",c2:"#9c8f78"},
+{id:"diorita",nombre:"Diorita",tipo:"Ignea",tex:"Fanerítica de grano medio, hipidiomorfa",est:"Masiva, homogénea",comp:[["Plagioclasa cálcica",65],["Anfíbol/piroxeno",25],["Biotita",8],["Cuarzo (<5%)",2]],clas:"QAPF: Q < 5%, plagioclasa > 90% de los feldespatos · intermedia",gen:"Magma intermedio-alcalino (arco volcánico) que cristaliza en cámaras someras; mezcla de magmas félsicos y máficos frecuente",amb:"Plutones de arco (zonas de subducción): el «contrapeso» intermedio del granito",prot:"—",gra:"Cristalización ~800–950 °C en niveles someros de la corteza",ec:"Cuerpos intrusivos del arco cretácico de la Cordillera Occidental ecuatoriana",uso:"Áridos y adoquín muy resistentes; variedades claras («granito negro» comercial) como ornamental",clave:"Oscura salpicada de cristales claros de plagioclasa; sin cuarzo visible a simple vista, a diferencia del granito.",c1:"#cfd4d2",c2:"#4d5a55"},
+{id:"gabro",nombre:"Gabro",tipo:"Ignea",tex:"Fanerítica gruesa a media, cumular frecuente",est:"Masiva, bandeado máfico por acumulación de cristales",comp:[["Plagioclasa cálcica",50],["Clinopiroxeno",40],["Ortopiroxeno",5],["Olivino",5]],clas:"QAPF: Q < 5%, plagioclasa > 90% · máfica plutónica (equivalente profundo del basalto)",gen:"Cristalización fraccionada de magma basáltico en cámaras profundas; los primeros cristales (olivino, piroxeno) se hunden y acumulan (cumulatos)",amb:"Cámaras gabroicas, complejos estratificados y raíces de corteza oceánica (ofiolitas)",prot:"—",gra:"Cristalización ~1000–1200 °C a profundidad (5–20 km)",ec:"Complejos máficos-ultramáficos de la Cordillera Real y ofiolitas del Pacífico ecuatoriano",uso:"Árido triturado de alta densidad; gabros con olivino/espinela son fuente de Cr-Ni en contextos ultramáficos",clave:"Oscura, pesada, con cristales claros de plagioclasa y verdes/negros de piroxeno: «sal y pimienta» máfica.",c1:"#b9c4c9",c2:"#31413b"},
+{id:"riolita",nombre:"Riolita",tipo:"Ignea",tex:"Afanítica a porfírica; matriz vítrea o microcristalina, fenocristales de cuarzo+feldespato K",est:"Fluidos de lava, bandeado de flujo, esferulitas; domos y coladas cortas y viscosas",comp:[["Cuarzo (fenocristales)",15],["Feldespato alcalino",15],["Matriz vítrea/microcristalina",68],["Biotita/anfíbol",2]],clas:"Equivalente volcánico del granito (TAS: SiO₂ > 69%) · félsica",gen:"Magma félsico muy viscoso que llega a superficie y se enfría rápido; forma domos, calderas e ignimbritas",amb:"Calderas riolíticas, domos volcánicos y flujos piroclásticos continentales",prot:"—",gra:"Erupción ~750–900 °C; enfriamiento en horas–años en superficie",ec:"Domos y secuencias volcánicas félsicas en el norte andino y depósitos piroclásticos interandinos",uso:"La riolita fina se usa como árido ligero triturado y en cerámica; obsidiana asociada tiene uso ornamental",clave:"Clara, vítrea o de grano tan fino que parece pasta; fenocristales brillantes de cuarzo destacan sobre matriz opaca.",c1:"#e6ddcb",c2:"#a5936e"},
+{id:"andesita",nombre:"Andesita",tipo:"Ignea",tex:"Porfírica afanítica: fenocristales de plagioclasa ± piroxeno/anfíbol en matriz fina",est:"Masiva a fluidal; estratos de lava en coladas de decenas de m",comp:[["Plagioclasa (andesina)",55],["Piroxeno/anfíbol",20],["Olivino (escaso)",3],["Matriz microcristalina/vítrea",22]],clas:"TAS: intermedia (SiO₂ 57–69%) volcánica · equivalente extrusivo de la diorita",gen:"Magma de arco de subducción (fusión de manto metasomatizado + corteza); erupciones explosivas a efusivas moderadas",amb:"Estrato-volcanes andinos: es LA roca típica de la Cordillera de los Andes (de ahí su nombre)",prot:"—",gra:"Erupción ~950–1100 °C; enfriamiento rápido en superficie/subsuperficial",ec:"Ubicua en el arco volcánico ecuatoriano: Cotopaxi, Chimborazo, Tungurahua y la Cordillera Occidental son en gran parte andesitas",uso:"Árido estructural de los Andes; su meteorización genera los suelos volcánicos fértiles (andisoles)",clave:"Gris intermedia con fenocristales claros de plagioclasa: ni tan clara como la riolita ni tan oscura como el basalto.",c1:"#c2beb4",c2:"#5f5a4e"},
+{id:"basalto",nombre:"Basalto",tipo:"Ignea",tex:"Afanítica, a veces porfírica y vesicular (burbujas de gas); columnas prismáticas al enfriar",est:"Coladas con disyunción columnar; almohadillada (pillow lavas) bajo agua",comp:[["Plagioclasa cálcica",40],["Clinopiroxeno",35],["Olivino",10],["Matriz/vidrio",15]],clas:"TAS: máfica (SiO₂ < 52%) volcánica · equivalente del gabro",gen:"Magma basáltico poco viscoso (dorsales, puntos calientes, arcos); fluye en coladas fluidas y se enfría rápido",amb:"Fondos oceánicos (extensas llanuras abisales), islas oceánicas y mesetas volcánicas continentales",prot:"—",gra:"Erupción ~1100–1250 °C; enfriamiento de superficial (días) a subsuperficial",ec:"BasalTos de la Cordillera Occidental y de la plataforma submarina; cuerpos máficos de Galápagos",uso:"Balasto y trincheras; los basaltos meteorizados liberan nutrientes y son clave en la fertilidad andina",clave:"Oscura y pesada, grano invisible, a veces con huequitos (vesículas) y cristales verdes de olivino.",c1:"#5c625f",c2:"#22261f"},
+{id:"obsidiana",nombre:"Obsidiana",tipo:"Ignea",tex:"Vítrea: sin cristales (vidrio volcánico amorfo)",est:"Masiva a fluidal, bandas de flujo; en domos y flujos riolíticos",comp:[["Vidrio volcánico (SiO₂ amorfa)",97],["Fenocristales dispersos",3]],clas:"Estructura vítrea de composición riolítica a andesítica · no entra en QAPF (sin cristales)",gen:"Lava félsica que se enfría tan rápido (y es tan viscosa) que los átomos no alcanzan a ordenarse en red cristalina: queda vidrio",amb:"Domos riolíticos, bordes de flujos y chimeneas félsicas",prot:"—",gra:"Enfriamiento casi instantáneo relativo a la cristalización; desvitrifica a esféricas/cristobalita con el tiempo geológico",ec:"Afloramientos en domos del norte andino ecuatoriano; artefactos de obsidiana prehispánicos circulaban por todo el país",uso:"Filo de herramientas prehistóricas (fractura concoidea filosa); hoy ornamental y quirúrgica experimental",clave:"Negra como un espejo, vidrio pulido natural, fractura concoidea perfecta: no se confunde con ninguna otra roca.",c1:"#3a3f4a",c2:"#0d0f14"},
+{id:"pumita",nombre:"Pumita",tipo:"Ignea",tex:"Piroclástica vítrea, extremadamente vesicular (espuma volcánica solidificada)",est:"Fragmentos angulosos a redondeados, casquetes y depósitos de caída piroclástica",comp:[["Vidrio volcánico vesicular",95],["Fenocristales rotos (cuarzo/felp.)",5]],clas:"Piroclástica félsica (equivalente fragmentado de la riolita)",gen:"Magma félsico sobresaturado en gas que al descomprimirse en la erupción explosiva se expande como espuma y se solidifica en vuelo",amb:"Depósitos de caída y flujos piroclásticos de erupciones explosivas (ignimbritas pumáceas)",prot:"—",gra:"Solidificación en segundos–min durante la erupción; flota en agua por sus vesículas cerradas",ec:"Depósitos pumáceos de los grandes volcanes andinos (p.ej. capas del Cotopaxi y el Cayambe) sobre suelos y techos",uso:"Árido ligero en hormigones, abrasivo natural (piedra pómez) y remedios de jardinería para airear suelos",clave:"Ligerísima, clara como corcho volcánico y parece esponja de piedra: flota en agua (si no se satura).",c1:"#efe6d2",c2:"#b8a684"},
+{id:"pegmatita",nombre:"Pegmatita granítica",tipo:"Ignea",tex:"Pegmatítica: cristales gigantes (>3 cm, hasta metros), entrecrecidos (gráfico en cuarzo-feldespato)",est:"Diques y bolsadas en granitos; zonación núcleo–bordes con cristales de gema",amb:"Últimas segregaciones fundidas de magmas graníticos ricos en volátiles (Li, B, F, Be)",comp:[["Cuarzo",30],["Feldespato potásico",40],["Plagioclasa",20],["Micas/turmalina/berilo",10]],clas:"Textura (no composición) de roca ígnea félsica · diques pegmatíticos graníticos",gen:"Fundidos residuales concentrados en volátiles: pocos núcleos de cristalización + crecimiento prolongado con volátiles disueltos = cristales enormes",prot:"—",gra:"Cristalización lenta con fundente (H₂O, F, B) a 500–700 °C en diques someros",ec:"Vetas pegmatíticas con turmalina y berilo en complejos intrusivos andinos; colectadas por buscadores artesanales",uso:"Mina de gemas (turmalina, berilo, topacio), Li y Cs en pegmatitas de elementos raros; fuente clásica de cuarzo piezoeléctrico",clave:"Granito «a lo gigante»: cristales de feldespato y cuarzo enormes, a veces con huecos con cristales de colores.",c1:"#eadfc6",c2:"#8f7a54"},
+{id:"arenisca",nombre:"Arenisca",tipo:"Sedimentaria",tex:"Clástica: granos de arena (0.0625–2 mm, escala de Wentworth) cementados; seleccionada y redondeada variable",est:"Estratificada en bancos; laminación cruzada y graduada (fluvial/eólica)",comp:[["Cuarzo",60],["Feldespatos",15],["Fragmentos líticos",10],["Matriz y cemento",15]],clas:"Clasificación de Folk / QFL: arenisca cuarzosa, arkosa (feldespato >25%) o grauvaca (matriz >15%)",gen:"Erosión → transporte (ríos, viento, mar) → depositación en capas → litificación por compactación y cementación (sílice, carbonato o arcilla)",amb:"Playas, ríos, desiertos (dunas) y abanicos submarinos (turbiditas) — el registro cambia con el ambiente",prot:"— (clastas de rocas ígneas/metamórficas erosionadas)",gra:"Diagénesis <200 °C y <300 MPa: compactación, cementación, disolución–reprecipitación",ec:"Secuencias sedimentarias de las cuencas Oriente y litoral ecuatoriano (p.ej. formaciones cretácico-terciarias)",uso:"Piedra de construcción, moldes de fundición y almacén potencial de hidrocarburos y acuíferos en el subsuelo",clave:"Parece azúcar prensada: granos de arena visibles que se desmoronan al rasparlos; estratos de colores.",c1:"#e5cf9f",c2:"#9a7b45"},
+{id:"conglomerado",nombre:"Conglomerado",tipo:"Sedimentaria",tex:"Clástica gruesa: clastos >2 mm sostenidos por matriz o en contacto, redondeados (brecha = angulares)",est:"Estratos gruesos; imbricación de clastos orientados por la corriente",comp:[["Clastos de roca (varios)",70],["Matriz arenosa/arcillosa",30]],clas:"Clástica rudítica: soportada por clastos o por matriz según abundancia",gen:"Abanicos aluviales y costas de alta energía: el agua mueve guijarros y cantos que luego se cementan",amb:"Bordes de cordillera (cones aluviales), playas de alta energía y canales fluviales",prot:"— (clastos polimícticos de diversa procedencia)",gra:"Litificación por compactación y cemento carbonático/silíceo, diagénesis somera",ec:"Conglomerados del piedemonte andino y de las formaciones costeras ecuatorianas (lejía de abanicos aluviales)",uso:"Áridos de construcción; las bases conglomeráticas son buenos acuíferos",clave:"«Pudding stone»: piedras redondeadas dentro de una matriz como pasas en un pastel.",c1:"#cbb489",c2:"#7a6440"},
+{id:"lutita",nombre:"Lutita (shale)",tipo:"Sedimentaria",tex:"Clástica fina: arcillas y limos <0.0039 mm, fisilidad en láminas planoparalelas",est:"Laminada fina; se parte en hojuelas a lo largo de la estratificación",comp:[["Minerales de arcilla",80],["Limo de cuarzo",15],["Materia orgánica",5]],clas:"Sedimentaria pelítica (siliciclástica fina) · protolito de pizarras y filitas",gen:"Decantación en aguas tranquilas (lagos, llanuras de inundación, mar profundo): las partículas arcillosas tardan en depositarse",amb:"Lagos, deltas, llanuras aluviales y cuencas marinas profundas anóxicas (a veces petrolíferas)",prot:"—",gra:"Compactación diagenética; la fisilidad aumenta con el enterramiento orientando las arcillas",ec:"Nivel de lutitas oscuras en las secuencias marinas cretácicas y terciarias del Ecuador (rocas madre de petróleo en Oriente)",uso:"Materia prima de ladrillos y cerámica; las lutitas bituminosas son roca madre de hidrocarburos",clave:"Se raya con la uña, se parte en láminas de papel y huele a arcilla mojada; no efervesce.",c1:"#9aa0a3",c2:"#4d5452"},
+{id:"limolita",nombre:"Limolita",tipo:"Sedimentaria",tex:"Clástica fina de limo (0.0039–0.0625 mm): grano sedoso al tacto, sin fisilidad marcada",est:"Estratificación fina a masiva; a veces laminación cruzada ondulada",comp:[["Cuarzo limo",50],["Arcillas",30],["Feldespatos/líticos",20]],clas:"Siliciclástica intermedia entre lutita y arenisca en la escala de Wentworth",gen:"Suspensión en aguas de baja energía (llanuras de inundación, levees, lagos someros) que deposita limo fino",amb:"Planicies aluviales, deltas y cuencas lacustres someras",prot:"—",gra:"Diagénesis avanzada con compactación moderada; tiende a endurecerse más que la lutita",ec:"Alternancia limolita-arenisca en las formaciones terciarias de las cuencas costeras y amazónicas ecuatorianas",uso:"Menos común: áridos finos y rellenos; intercalada marca los cambios de nivel del mar en los registros",clave:"Polvo de roca prensado: más dura y granulosa que la arcilla, se rompe en bloques, no en láminas.",c1:"#d3bfa0",c2:"#8a7350"},
+{id:"caliza",nombre:"Caliza",tipo:"Sedimentaria",tex:"Carbonatada química/bioclástica: micrita, esparita, oolitas y fósiles variables",est:"Estratos regulares; estilolitos y nódulos de sílex frecuentes",comp:[["Calcita (CaCO₃)",85],["Bioclastos/oolitas",10],["Dolomita/arcilla",5]],clas:"Clasificación de Dunham: mudstone → packstone → grainstone según matriz y selección; >50% carbonato",gen:"Precipitación química y esqueletos de organismos marinos en aguas cálidas someras; diagénesis a roca consolidada",amb:"Plataformas carbonatadas tropicales someras (mar cálido, limpio, soleado)",prot:"— (protolito de mármoles)",gra:"Diagénesis con recristalización micrita→esparita (neomorfismo) a baja T",ec:"Calizas cretácicas y terciarias del litoral y de la Cordillera Occidental; materia prima de cemento nacional",uso:"Cemento, cal, áridos y tal como mármol tras recristalizar; acuíferos cársticos",clave:"Efervesce vigorosamente con HCl en frío; a veces se ven conchas y corales fósiles.",c1:"#e8e0c8",c2:"#a08c5c"},
+{id:"dolomia",nombre:"Dolomía (dolostone)",tipo:"Sedimentaria",tex:"Carbonatada secundaria: cristales romboédricos de dolomita, porosa, «sacaroidal»",est:"Estratificada; rombos cristalinos visibles con lupa",comp:[["Dolomita CaMg(CO₃)₂",90],["Calcita residual",5],["Arcilla/sílice",5]],clas:"Roca carbonatada (>50% dolomita) · clasificada aparte de la caliza por su mineralogía",gen:"Dolomitización diagenética: fluidos ricos en Mg reemplazan la calcita de una caliza previa (Ca²⁺→Mg²⁺), con reducción de volumen y porosidad",amb:"Plataformas someras con salmueras Mg-ricas (sabkha) o fluidos mixtos (modelo Dorag)",prot:"— (suele reemplazar a la caliza)",gra:"Diagénesis a enterramiento somero–medio; posible origen hidrotermal tardío",ec:"Niveles dolomíticos en secuencias carbonatadas mesozoicas de la costa y Oriente ecuatoriano",uso:"Árido y fundente siderúrgico; las dolomías porosas son reservorios de petróleo (Oriente)",clave:"Efervesce apenas con HCl en frío (sí en polvo): la prueba clásica que la separa de la caliza.",c1:"#d8c9a8",c2:"#7d6f4d"},
+{id:"yeso-roca",nombre:"Yeso (roca evaporítica)",tipo:"Sedimentaria",tex:"Química evaporítica: masiva a bandeada, fibrosa (selenita), granocristalina",est:"Estratos y lentes en secuencias evaporíticas; disolución kárstica con dolinas",comp:[["Yeso CaSO₄·2H₂O",90],["Anhidrita",5],["Arcillas",5]],clas:"Evaporita sulfatada · mineral índice de ambiente hipersalino",gen:"Evaporación de salmueras marinas/lacustres restringidas: al concentrarse precipitan primero carbonatos, luego yeso/anhidrita y por último halita",amb:"Lagunas hipersalinas, sabkha y cuencas restringidas áridas",prot:"—",gra:"Diagénesis: yeso ↔ anhidrita según T/enterramiento (a >40 °C y >600 m predomina anhidrita)",ec:"Niveles evaporíticos en las cuencas sedimentarias costeras ecuatorianas utilizadas para cemento y construcción",uso:"Cemento (regulador de fraguado), moldes y placas de yeso; fertilizante de calcio/azufre",clave:"Blanca y blanda (Mohs 2): la raya la uña y las láminas son inelásticas (no se confunda con mica).",c1:"#f2ecdc",c2:"#bfb294"},
+{id:"carbon",nombre:"Carbón (hulla)",tipo:"Sedimentaria",tex:"Orgánica: bandeada (clarain/vitrain) a masiva, brillo variable según rango",est:"Estratos (mantos) entre lutitas y areniscas de llanura costera",comp:[["Materia orgánica (C)",85],["Minerales de arcilla",10],["Pirita",5]],clas:"Roca orgánica combustible · rango: lignito → hulla → antracita según C% y T",gen:"Acumulación de turba en pantanos sin O₂ → enterramiento → carbónización (pérdida de H₂O, CO₂, CH₄ y aumento de C)",amb:"Pantanos y deltas carboníferos (bosques enterrados sin descomposición total)",prot:"—",gra:"Diagénesis a bajo metamorfismo incipiente: lignito (60% C) → antracita (>92% C)",ec:"Mantos de carbón terciarios en las cuencas costeras e interandinas del Ecuador (explotación artesanal)",uso:"Combustible industrial y coque siderúrgico; la antracita es el carbón más puro y energético",clave:"Negra y ligera, raya marrón-negra y a veces arde/enciende: no hay otra «roca» combustible común.",c1:"#4a4440",c2:"#17130f"},
+{id:"chert",nombre:"Chert / pedernal",tipo:"Sedimentaria",tex:"Silícea microcristalina (calcedonia/cuarzo criptocristalino), masiva a nodular",est:"Nódulos y capas dentro de calizas; fractura concoidea filosa en bordes",comp:[["Sílice SiO₂ microcristalina",95],["Calcita/arcilla",5]],clas:"Roca silícea química/biogénica · variedad de grano fino = pedernal (flint)",gen:"Silicio biogénico (radiolarios, esponjas) disuelto y reprecipitado en diagénesis temprana como nódulos dentro de lodos carbonatados",amb:"Fondos marinos profundos con sílice biogénica y en intercalaciones con caliza pelágica",prot:"—",gra:"Diagénesis silícea: ópalo-A → ópalo-CT → calcedonia/cuarzo con el enterramiento",ec:"Nódulos de sílex en calizas marinas de la costa y de la Cordillera Occidental ecuatoriana",uso:"Herramientas líticas prehispánicas (puntas y raspadores) por su fractura filosa; hoy chispa ornamental",clave:"Dura como el cuarzo (raya vidrio), color gris/blanco/negro, fractura concoidea: es sílice pura en roca.",c1:"#b8b4a4",c2:"#5d5a4c"},
+{id:"pizarra",nombre:"Pizarra",tipo:"Metamorfica",tex:"Foliada fina: clivaje pizarroso (slaty cleavage) planar y continuo",est:"Se parte en láminas planas regulares; brillo mate a semisedoso",comp:[["Sericita/clorita",55],["Cuarzo fino",30],["Arcillas relicta",15]],clas:"Metamórfica de bajo grado (facies esquistos verdes baja) · foliada",gen:"Metamorfismo regional de bajo grado de lutitas: la presión orienta las arcillas en planos de esquistosidad de bajo ángulo",amb:"Cinturones orogénicos comprimidos (márgenes convergentes)",prot:"Lutita / limolita pelítica",gra:"Bajo grado: ~200–320 °C, presión baja–media (zona de la clorita)",ec:"Complejo Metamórfico de la Cordillera Real (El Oro, Azuay): pizarras y filitas precámbrico–paleozoicas",uso:"Pizarrines de techo, bancas y ornamentación rústica por su exfoliación regular",clave:"Lutita «metamorfizada»: se parte en láminas mucho más regulares y suena metálica al golpearla.",c1:"#6d7377",c2:"#2f3a3c"},
+{id:"filita",nombre:"Filita",tipo:"Metamorfica",tex:"Foliada fina con brillo sedoso (sericita orientada), ondulada/ crenulada",est:"Láminas de superficie sedosa; crenulaciones a escala fina",comp:[["Sericita (mica fina)",45],["Cuarzo",35],["Clorita",15],["Grafito",5]],clas:"Transición bajo–medio grado entre pizarra y esquisto · foliada satinada",gen:"Recristalización incipiente de arcillas a sericita (mica blanca microscópica) con aumento de T/P: la roca «brilla» al tacto",amb:"Núcleos de orógenos metamórficos de bajo–medio grado",prot:"Lutita / pizarra",gra:"Grado bajo–medio: ~300–400 °C (transición clorita→biotita)",ec:"Asociada a pizarras en el Complejo Metamórfico de la Cordillera Real ecuatoriana",uso:"Limitado: rellenos y ornamentación rústica; marca en el campo el aumento del grado metamórfico",clave:"Como la pizarra pero satinada: sus superficies brillan aterciopeladas por la sericita recién formada.",c1:"#a8a294",c2:"#5a5a4a"},
+{id:"esquisto",nombre:"Esquisto micáceo",tipo:"Metamorfica",tex:"Foliada esquistosa: micas visibles a simple vista, ondulada y crenulada",est:"Esquistosidad penetrativa con pliegues menores; superficies micáceas brillantes",comp:[["Moscovita/biotita",50],["Cuarzo",35],["Feldespatos/granate",15]],clas:"Metamórfica de grado medio (facies anfibolita baja) · foliación esquistosa",gen:"Progresión metamórfica: al subir T/P crecen micas >0.5 mm visibles y la foliación se hace ondulada (crecimientos sincinemáticos)",amb:"Raíces de cordilleras colisionadas (Barroviano: clorita→biotita→granate→estaurolita→sillimanita)",prot:"Pelitas, grauvacas (alternancia pelita-arenisca)",gra:"Grado medio: ~400–550 °C, presión media (zonas de biotita–granate)",ec:"Esquistos micáceos con granate de la Cordillera Real (Azuay, El Oro, Morona Santiago) — unidad clave del basamento ecuatoriano",uso:"Referencia de grado metamórfico en cartografía; algunos esquistos con granate se colectan como minerales",clave:"Brillo micáceo evidente a simple vista y foliación ondulada: la mica ya se ve, no solo se intuye como en la filita.",c1:"#c9b18a",c2:"#6e5a35"},
+{id:"gneis",nombre:"Gneis",tipo:"Metamorfica",tex:"Foliada bandeada: bandas alternas félsicas (cuarzo+feldespato) y máficas (biotita/anfíbol), granoblástica",est:"Bandeado gneísico penetrativo, pliegues isoclinales frecuentes (alto grado)",comp:[["Feldespatos",40],["Cuarzo",30],["Biotita/anfíbol",25],["Granate/otros",5]],clas:"Metamórfica de alto grado (facies anfibolita alta–granulita) · bandeado tectónico/composicional",gen:"Metamorfismo de alto grado con fusión parcial incipiente (anatexis) y segregación composicional en bandas félsico/máficas",amb:"Raíces profundas de orógenos y núcleos de escudos precámbricos",prot:"Ígneas (ortogneis) o sedimentarias (paragneis)",gra:"Alto grado: >600 °C, presión media–alta (a veces con migmatización)",ec:"Gneises del Complejo Metamórfico de la Cordillera Real y del bloque El Oro: el basamento más antiguo expuesto en Ecuador",uso:"Árido de alta resistencia; el bandeado lo hace ornamental (gneis «migmtítico» de encimeras)",clave:"Bandeado claro/oscuro en capas onduladas como una lasaña metamórfica: inconfundible con el esquisto.",c1:"#d9cfb8",c2:"#4a463c"},
+{id:"marmol",nombre:"Mármol",tipo:"Metamorfica",tex:"No foliada granoblástica: calcita/dolomita recristalizada entrelazada, sacaroidal",est:"Masiva a veteada; color variable por impurezas (grafito, serpentina, pirita)",comp:[["Calcita",92],["Dolomita",5],["Grafito/pirita",3]],clas:"No foliada · protolito carbonatado · facies variable según T",gen:"Recristalización estática de la caliza/dolomía bajo T/P: los cristales se rehacen entrelazados sin deformación penetrativa, conservando a veces fósiles fantasma",amb:"Metamorfismo de contacto (intrusiones en calizas) y regional en cinturones carbonatados",prot:"Caliza / dolomía",gra:"Variable: ~300–600 °C según el ambiente; wollastonita/diopside a mayor T con aporte de Si",ec:"Mármoles metamórficos en los complejos de la Cordillera Real y aureolas de contacto andinas (aficionados los buscan en Morona Santiago)",uso:"Escultura y revestimiento desde la antigüedad; el pulido revela vetas decorativas",clave:"«Caliza» que no se desmorona y brilla sacaroidal al sol; efervesce con HCl y a veces conserva fantasmas de fósiles.",c1:"#f0ead8",c2:"#9a8f74"},
+{id:"cuarcita",nombre:"Cuarcita",tipo:"Metamorfica",tex:"No foliada granoblástica: granos de cuarzo entrelazados y soldados (fractura transgranular)",est:"Masiva, bancos gruesos; superficie rugosa azucarada",comp:[["Cuarzo",95],["Moscovita/hematita",3],["Zircón/rutilo (relicta)",2]],clas:"No foliada silícea · equivale metamórfica de la arenisca cuarzosa",gen:"Recristalización y soldadura de granos de cuarzo en arenisca por T/P: los límites entre granos desaparecen y la roca se vuelve vítreo-dura",amb:"Metamorfismo regional y de contacto sobre areniscas silíceas en cinturones orogénicos",prot:"Arenisca cuarzosa / chert",gra:"Medio–alto: ~400–650 °C; con deformación puede volverse foliada (cuarcita esquistosa)",ec:"Cuarcitas de la Cordillera Real asociadas a esquistos (protolitos areniscosos del Paleozoico)",uso:"Árido refractario y decorativo; su dureza extrema la hace abrasiva industrialmente",clave:"Arena «soldada a fuego»: más dura que la arenisca madre, rompe a través de los granos (no entre ellos) y suena a sílex.",c1:"#e3ddd0",c2:"#8d8672"},
+{id:"anfibolita",nombre:"Anfibolita",tipo:"Metamorfica",tex:"Granoblástica a foliada débil: hornblenda prismática + plagioclasa, nematoblástica",est:"Bandeado composicional leve; masiva en bloques, a veces esquistosa",comp:[["Hornblenda (anfíbol)",55],["Plagioclasa",40],["Cuarzo/epidota",5]],clas:"Facies anfibolita (máfica metamórfica) · protolito máfico",gen:"Metamorfismo de basaltos/gabros: piroxenos + plagioclasa cálcica se reequilibran a hornblenda + plagioclasa más sódica con agua",amb:"Corteza oceánica subducida y raíces de arcos insulares (ofiolitas metamorfoseadas)",prot:"Basalto / gabro / diorita máfica",gra:"Medio–alto: ~500–700 °C, presión baja–media (facies anfibolita)",ec:"Anfibolitas de la Cordillera Real vinculadas a secuencias metavolcánicas basálticas del Complejo El Oro",uso:"Árido de alta densidad y resistencia; en cartografía marca el protolito máfico metamorfoseado",clave:"Oscura y pesada como un basalto, pero al lupa se ven agujas negras de hornblenda entre plagioclasa clara.",c1:"#b5bdb8",c2:"#2e4038"},
+{id:"serpentinita",nombre:"Serpentinita",tipo:"Metamorfica",tex:"Masiva a foliada reticular: red de venillas de serpentina, tacto jabonoso",est:"Maciza, a veces brechoide; vetillas de crisocilo y magnesita",comp:[["Serpentina (antigorita/lizardita)",90],["Magnetita",5],["Brucita/talco",5]],clas:"Metamórfica hidrotermal de ultramáficas · facies esquistos verdes baja / fondo oceánico",gen:"Serpentinización: hidratación de peridotitas (olivino+piroxeno) por agua de mar en dorsales subducción → serpentina + magnetita + H₂ liberado (reacciones redox)",amb:"Ofiolitas de dorsales y cuñas de manto en zonas de subducción (melanges)",prot:"Peridotita (dunita/harzburgita) del manto",gra:"Bajo: <400 °C, hidratación oceánica / subducción somera",ec:"Serpentinitas en complejos ofiolíticos de la Cordillera Real y la costa (Piñas–El Oro): hospedan Ni-Cr-Co asociados",uso:"Fuente de Ni laterítico y Cr; ornamental verde; también material de fricción histórica (crisotilo)",clave:"Verde oscura, jabonosa al tacto que se raya con la uña, con vetillas claras: parece «roca de mantequilla» metamórfica.",c1:"#5f7d5a",c2:"#24382a"}
+];
+const ROCK_TIPO_LABEL={Ignea:"🔥 Ígnea",Sedimentaria:"🌊 Sedimentaria",Metamorfica:"♨️ Metamórfica"};
+const COMP_COLORS={"Cuarzo":"#d9cfae","Feldespato potásico":"#e3a68c","Plagioclasa cálcica":"#a9c6dd","Plagioclasa":"#a9c6dd","Plagioclasa (andesina)":"#a9c6dd","Clinopiroxeno":"#5d7d52","Ortopiroxeno":"#7d9b6a","Piroxeno/anfíbol":"#49684a","Anfíbol/piroxeno":"#49684a","Biotita/anfíbol":"#6b5433","Biotita":"#6b5433","Olivino":"#93a653","Vidrio volcánico (SiO₂ amorfa)":"#23272e","Vidrio volcánico vesicular":"#23272e","Matriz microcristalina/vítrea":"#7a7466","Matriz/vidrio":"#7a7466","Fenocristales dispersos":"#c9b489","Fenocristales rotos (cuarzo/felp.)":"#c9b489","Cuarzo (fenocristales)":"#d9cfae","Feldespato alcalino":"#e3a68c","Anfíbol":"#49684a","Hornblenda (anfíbol)":"#2f4f3e","Serpentina (antigorita/lizardita)":"#5d8a54","Calcita":"#e8e0c8","Calcita (CaCO₃)":"#e8e0c8","Dolomita CaMg(CO₃)₂":"#cbb489","Dolomita":"#cbb489"};
+function compColor(label){ return COMP_COLORS[label]||["#b09a72","#9db8a4","#c9a86a","#8fa3b8","#b98d8d","#7d8a99"][Math.abs([...label].reduce((a,c)=>a+c.charCodeAt(0),0))%6]; }
+function rockBg(r){
+  if(r.tipo==="Ignea"){
+    if(/Vítrea|Piroclástica|vesicular/.test(r.tex)) return `background:radial-gradient(circle at 25% 35%, ${r.c1} 0 6px, transparent 7px),radial-gradient(circle at 70% 60%, ${r.c1} 0 5px, transparent 6px),radial-gradient(circle at 45% 80%, ${r.c1} 0 4px, transparent 5px),linear-gradient(150deg,${r.c2},${r.c1})`;
+    return `background:radial-gradient(circle at 22% 30%, ${r.c1} 0 9px, transparent 10px),radial-gradient(circle at 65% 45%, ${r.c2} 0 8px, transparent 9px),radial-gradient(circle at 40% 75%, ${r.c1} 0 7px, transparent 8px),radial-gradient(circle at 82% 78%, ${r.c2} 0 6px, transparent 7px),linear-gradient(150deg,${r.c1},${r.c2})`;
+  }
+  if(r.tipo==="Sedimentaria") return `background:repeating-linear-gradient(178deg, ${r.c1} 0 12px, ${r.c2} 12px 17px, ${r.c1} 17px 24px, #00000022 24px 26px),linear-gradient(150deg,${r.c1},${r.c2})`;
+  return `background:repeating-linear-gradient(24deg, ${r.c1} 0 13px, ${r.c2} 13px 20px, ${r.c1} 20px 27px),linear-gradient(150deg,${r.c1},${r.c2})`;
+}
+let rockState={tipo:"Todas",query:"",selected:null};
+function renderRockFilters(){
+  const tipos=["Todas","Ignea","Sedimentaria","Metamorfica"];
+  $("#rockFilters").innerHTML=tipos.map(t=>`<button type="button" class="chip ${rockState.tipo===t?"on":""}" data-rtipo="${t}">${t==="Todas"?"🪨 Todas":ROCK_TIPO_LABEL[t]}</button>`).join("");
+  $$("#rockFilters [data-rtipo]").forEach(b=>b.addEventListener("click",()=>{ rockState.tipo=b.dataset.rtipo; renderRockFilters(); renderRocks(); }));
+}
+function renderRocks(){
+  const list=ROCKS.filter(r=>(rockState.tipo==="Todas"||r.tipo===rockState.tipo)&&(!rockState.query||(r.nombre+" "+r.tex+" "+r.clas).toLowerCase().includes(rockState.query)));
+  $("#rockCount").textContent=list.length+" de "+ROCKS.length+" rocas";
+  $("#rockStatTotal").textContent=ROCKS.length;
+  $("#rockNoResults").classList.toggle("hidden",list.length>0);
+  $("#rockGrid").innerHTML=list.map(r=>`
+    <button type="button" class="card" data-rock="${r.id}" aria-label="Ver ${esc(r.nombre)}">
+      <div class="rock-visual" style="${rockBg(r)}"><span class="rtipo">${esc(ROCK_TIPO_LABEL[r.tipo])}</span></div>
+      <div class="card-body"><h3>${esc(r.nombre)}</h3><p>${esc(r.tex)}</p>
+      <div class="card-meta"><span class="tag">${esc(r.comp.slice(0,2).map(c=>c[0]).join(" + "))}</span><span class="tag teal">${esc(r.comp.reduce((a,c)=>a+c[1],0))}% modal</span></div></div>
+    </button>`).join("");
+  $$("#rockGrid [data-rock]").forEach(b=>b.addEventListener("click",()=>openRock(b.dataset.rock,true)));
+}
+const MINERAL_FOR_COMP={"Cuarzo":"cuarzo","Calcita":"calcita","Calcita (CaCO₃)":"calcita","Olivino":"olivino","Biotita":"mica","Moscovita/biotita":"mica","Hornblenda (anfíbol)":"turmalina-negra"};
+function openRock(id,scroll){
+  const r=ROCKS.find(x=>x.id===id); if(!r) return; rockState.selected=id;
+  const total=r.comp.reduce((a,c)=>a+c[1],0);
+  const bar=r.comp.map(c=>`<div style="width:${(c[1]/total*100).toFixed(1)}%;background:${compColor(c[0])}" title="${esc(c[0])}: ${c[1]}%"></div>`).join("");
+  const legend=r.comp.map(c=>{ const mid=MINERAL_FOR_COMP[c[0]]; return mid?`<button type="button" class="mini-link" data-mineral-link="${mid}">${esc(c[0])} ${c[1]}% 🔍</button>`:`<span>${esc(c[0])} ${c[1]}%</span>`; }).join("");
+  $("#rockDetailHost").innerHTML=`
+  <article class="detail" id="rockPanel">
+    <div class="detail-head">
+      <div class="detail-visual" style="${rockBg(r)}"></div>
+      <div class="detail-info"><span class="tag" style="font-size:13px">${esc(ROCK_TIPO_LABEL[r.tipo])}</span>
+        <h2 style="margin-top:8px">${esc(r.nombre)}</h2><span class="formula">${esc(r.clas)}</span>
+        <p>${esc(r.gen)}</p></div>
+    </div>
+    <div class="props" style="padding-bottom:6px">
+      <div class="prop"><span>Textura</span><b style="font-weight:600;line-height:1.45;display:block">${esc(r.tex)}</b></div>
+      <div class="prop"><span>Estructura</span><b style="font-weight:600;line-height:1.45;display:block">${esc(r.est)}</b></div>
+      <div class="prop"><span>Ambiente</span><b style="font-weight:600;line-height:1.45;display:block">${esc(r.amb)}</b></div>
+      <div class="prop"><span>Protolito</span><b style="font-weight:600;line-height:1.45;display:block">${esc(r.prot)}</b></div>
+      <div class="prop"><span>Condiciones (T/P)</span><b style="font-weight:600;line-height:1.45;display:block">${esc(r.gra)}</b></div>
+      <div class="prop"><span>En Ecuador</span><b style="font-weight:600;line-height:1.45;display:block">${esc(r.ec)}</b></div>
+    </div>
+    <div style="padding:14px 26px 4px"><b>Composición modal (vol % aprox.)</b><div class="compbar">${bar}</div><div class="comp-legend">${legend}</div>
+    <p class="note-sm" style="margin-top:8px">Toca un mineral 🔍 para abrir su ficha técnica.</p></div>
+    <div class="curiosidad" style="margin-top:16px">🧭 <b>Clave de campo:</b> ${esc(r.clave)}<br><b>Usos:</b> ${esc(r.uso)}</div>
+    <div class="detail-actions"><button class="btn btn-ghost" id="closeRockBtn">Cerrar ficha</button></div>
+  </article>`;
+  $("#closeRockBtn").addEventListener("click",()=>{ $("#rockDetailHost").innerHTML=""; rockState.selected=null; });
+  $$("#rockDetailHost [data-mineral-link]").forEach(b=>b.addEventListener("click",()=>{ showView("explorar"); openMineral(b.dataset.mineralLink,true); }));
+  if(scroll) $("#rockPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("#rockSearchForm").addEventListener("submit",e=>e.preventDefault());
+$("#rockSearchInput").addEventListener("input",e=>{ rockState.query=e.target.value.trim().toLowerCase(); renderRocks(); });
+/* Ciclo de las rocas */
+const CYCLE=[
+{node:"Magma",title:"🌋 Magma → roca ígnea (enfriamiento)",desc:"Al enfriarse y cristalizar un fundido silicatado nacen las rocas ígneas. Enfriamiento lento en profundidad = granos grandes (granito); erupción rápida = grano fino o vidrio (basalto, obsidiana).",cond:"900–1200 °C → ambiente plutónico o volcánico",from:"granito",to:"basalto",label:"Plutónica vs. volcánica"},
+{node:"Meteorización + erosión",title:"💨 Ígnea → sedimentos (erosión)",desc:"El agua, el viento, el hielo y la gravedad desarman las rocas: los minerales resistentes (cuarzo) sobreviven como clastos; los frágiles (feldespatos) se alteran a arcillas. Así nace el sedimento.",cond:"Superficie: <50 °C, meteorización química y física",from:"granito",to:"arenisca",label:"Granito → arena"},
+{node:"Sedimentaria",title:"🌊 Sedimento → roca sedimentaria (litificación)",desc:"Enterramiento, compactación (expulsa agua) y cementación (sílice o carbonato entre granos) convierten el sedimento suelto en roca consolidada con estructura estratificada.",cond:"Diagénesis: <200 °C, soterramiento km",from:"arenisca",to:"cuarcita",label:"Arena → arenisca"},
+{node:"Metamorfismo",title:"♨️ Sedimentaria/ígnea → metamórfica (T + P sin fundir)",desc:"Calor y presión dirigidos reorganizan los minerales sin fundir la roca: nacen la foliación (pizarra→esquisto→gneis) o la recristalización (caliza→mármol, arenisca→cuarcita).",cond:"200–700 °C, 0.2–1.5 GPa; sube el grado con T/P",from:"caliza",to:"marmol",label:"Caliza → mármol"},
+{node:"Fusión profunda",title:"🔥 Metamórfica → magma (anatexis)",desc:"Si la corteza sigue hundiéndose y calentándose, las metamórficas de alto grado se funden parcialmente (anatexis) y el ciclo reinicia: nuevo magma, nueva roca ígnea.",cond:">650–800 °C en corteza profunda: fusión parcial",from:"gneis",to:"granito",label:"Gneis → granito (anatexis)"}
+];
+let cycleIdx=0;
+function renderCycle(){
+  $("#cycleFlow").innerHTML=CYCLE.map((c,i)=>`${i?'<span class="cycle-arrow">→</span>':''}<button type="button" class="cycle-node ${i===cycleIdx?"on":""}" data-cycle="${i}">${esc(c.node)}</button>`).join("");
+  $$("#cycleFlow [data-cycle]").forEach(b=>b.addEventListener("click",()=>{ cycleIdx=+b.dataset.cycle; renderCycle(); }));
+  const c=CYCLE[cycleIdx]; const rf=ROCKS.find(x=>x.id===c.from), rt=ROCKS.find(x=>x.id===c.to);
+  $("#cycleInfo").innerHTML=`<div style="background:#f8f4e9;border:1px solid var(--line);border-radius:16px;padding:17px 19px;line-height:1.6;color:var(--ink2)">
+    <b style="color:var(--ink);font-size:17px">${esc(c.title)}</b><br>${esc(c.desc)}<br>
+    <span class="tag" style="margin-top:8px;display:inline-block">${esc(c.cond)}</span><br>
+    <span style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="color:var(--ink)">${esc(c.label)}:</b>
+    <button type="button" class="mini-link" data-cycle-rock="${c.from}">${esc(rf.nombre)}</button> →
+    <button type="button" class="mini-link" data-cycle-rock="${c.to}">${esc(rt.nombre)}</button></span></div>`;
+  $$("#cycleInfo [data-cycle-rock]").forEach(b=>b.addEventListener("click",()=>openRock(b.dataset.cycleRock,true)));
+}
+/* Clave de campo de rocas */
+const ROCKCLAVE={
+ start:{q:"1 · ¿Qué textura domina en la muestra?",opts:[["Cristales intercrecidos, sin capas (roca cristalina)","crist"],["Granos o fragmentos pegados, a menudo en capas/estratos","clas"],["Capas onduladas/bandeadas o brillo micáceo (foliada)","fol"]]},
+ crist:{q:"2 · ¿Cómo es el grano?".replace("?","?"),opts:[["Cristales grandes visibles a simple vista","fan"],["Grano tan fino que no se distinguen minerales","afan"]]},
+ fan:{q:"3 · Color general de la roca:",opts:[["Clara (félsica): cuarzo vítreo + feldespatos rosados/blancos",{r:"granito",w:"El cuarzo hialino entre feldespatos y mica negra delata al granito (QAPF félsico plutónico)."}],["Intermedia («sal y pimienta» gris)",{r:"diorita",w:"Plagioclasa clara dominante, máficos verdes/negros y (casi) sin cuarzo visible: diorita de arco."}],["Oscura y pesada (máfica)",{r:"gabro",w:"Plagioclasa cálcica clara + piroxenos oscuros con PE alto: gabro, el «basalto profundo»."}],["Cristales enormes de cm a metros",{r:"pegmatita",w:"Textura pegmatítica: fundido residual con volátiles; busca turmalina/berilo en los huecos."}]]},
+ afan:{q:"3 · Aspecto de la roca de grano fino:",opts:[["Negra, espejo filoso de vidrio (fractura concoidea)",{r:"obsidiana",w:"Vidrio volcánico sin cristales: enfriamiento tan rápido que no hubo tiempo de cristalizar."}],["Ligerísima como esponja, flota en agua",{r:"pumita",w:"Espuma de magma félsico solidificada en la erupción: pumita piroclástica."}],["Oscura, pesada, a veces con vesículas (huequitos)",{r:"basalto",w:"Máfica efusiva de grano fino: el basalto. Si tiene fenocristales claros grandes puede ser andesita."}],["Gris intermedia con fenocristales claros de plagioclasa",{r:"andesita",w:"La roca volcánica andina por excelencia: cristales de plagioclasa nadando en matriz fina."}],["Clara, pasta fina con fenocristales brillantes",{r:"riolita",w:"Félsica volcánica: cuarzo y feldespato alcalino en matriz vítrea/microcristalina (domos)."}]]},
+ clas:{q:"2 · Prueba de campo: ¿efervesce con HCl diluido?",opts:[["Sí, burbujea","carb"],["No efervesce","sil"]]},
+ carb:{q:"3 · Intensidad de la efervescencia:",opts:[["Vigorosa en frío, trozo entero",{r:"caliza",w:"Carbonato de calcio: la caliza (Dunham) burbujea en frío. Busca fósiles/oolitas."}],["Apenas al raspar/polvo (rombos cristalinos)",{r:"dolomia",w:"Dolomía: Mg en la red exige ácido más fuerte o polvo para reaccionar."}]]},
+ sil:{q:"3 · Tamaño y aspecto de las partículas:",opts:[["Granos de arena visibles (0.06–2 mm), arenoso al tacto",{r:"arenisca",w:"Arenisca: granos cementados; si son cantos rodados >2 mm en vez de arena, es conglomerado."}],["Cantos y guijarros redondeados pegados como pasas",{r:"conglomerado",w:"Conglomerado: abanicos aluviales de alta energía. Si los fragmentos son angulosos, se llama brecha."}],["Se parte en láminas de papel, se raya con la uña",{r:"lutita",w:"Arcillas depositadas en aguas tranquilas: fisilidad de lutita (futura pizarra si se metamorfiza)."}],["Polvo fino sedoso que no se parte en láminas",{r:"limolita",w:"Limo (0.004–0.06 mm) de aguas lentas: más dura y granulosa que la lutita."}],["Muy dura, raya el vidrio, fractura concoidea (sílice)",{r:"chert",w:"Sílice microcristalina biogénica: chert/pedernal, nódulos típicos dentro de calizas."}],["Blanca y blanda (la raya la uña), en estratos yesosos",{r:"yeso-roca",w:"Evaporita sulfatada de lagunas hipersalinas: yeso en roca (Mohs 2, láminas inelásticas)."}],["Negra, ligera, a veces combustible al acercar calor",{r:"carbon",w:"Origen orgánico (turba enterrada): el carbón — la única roca común que arde."}]]},
+ fol:{q:"2 · ¿Cómo se ven las «capas» de la foliación?",opts:[["Bandeado claro/oscuro ondulado, granos visibles (alto grado)",{r:"gneis",w:"Bandas félsicas y máficas alternas: gneis. Si además ves micas onduladas dominando, puede ser esquisto."}],["Micas visibles brillando, foliación ondulada y crenulada",{r:"esquisto",w:"Esquistosidad con mica >0.5 mm: grado medio. Busca granates como mineral índice."}],["Fina, satinada/sedosa al tacto, láminas que se doblan poco",{r:"filita",w:"Sericita microscópica orientada = brillo sedoso de la filita: entre pizarra y esquisto."}],["Láminas planas regulares, mate, como lutita dura",{r:"pizarra",w:"Clivaje pizarroso de bajo grado: pizarra, el primer peldaño metamórfico de la lutita."}]]}
+};
+let rockClaveNode="start";
+function renderRockClave(){
+  const box=$("#rockClaveBox"); const n=ROCKCLAVE[rockClaveNode]; if(!n){return;}
+  if(n.r){ const r=ROCKS.find(x=>x.id===n.r);
+    box.innerHTML=`<div class="empty-note" style="text-align:left"><b style="font-size:18px">Determinación: ${esc(r.nombre)}</b> <span class="tag">${esc(ROCK_TIPO_LABEL[r.tipo])}</span><br><span style="line-height:1.6">${esc(n.w)}</span><div style="margin-top:12px;display:flex;gap:9px;flex-wrap:wrap"><button class="btn btn-primary" id="rockClaveOpen" style="padding:11px 18px">Ver ficha de la roca</button><button class="btn btn-ghost" id="rockClaveRestart" style="padding:11px 18px">↺ Reiniciar</button></div></div>`;
+    $("#rockClaveOpen").addEventListener("click",()=>openRock(r.id,true));
+    $("#rockClaveRestart").addEventListener("click",()=>{ rockClaveNode="start"; renderRockClave(); });
+    return;
+  }
+  box.innerHTML=`<div class="clave-q">${esc(n.q)}</div><div class="clave-opts">${n.opts.map((o,i)=>`<button type="button" data-rclave="${i}">${esc(o[0])}</button>`).join("")}</div><button class="btn btn-ghost" id="rockClaveRestart2" style="margin-top:10px;padding:9px 16px">↺ Reiniciar clave</button>`;
+  $$("#rockClaveBox [data-rclave]").forEach(b=>b.addEventListener("click",()=>{ rockClaveNode=n.opts[+b.dataset.rclave][1]; renderRockClave(); }));
+  $("#rockClaveRestart2").addEventListener("click",()=>{ rockClaveNode="start"; renderRockClave(); });
+}
+/* Desafío de clasificación */
+let rockQuiz={score:0,current:null,answered:false};
+try{ rockQuiz.score=+(localStorage.getItem("mineralia-rockquiz")||0); }catch(e){}
+function nextRockQuiz(){
+  rockQuiz.answered=false;
+  let r; do{ r=ROCKS[Math.floor(Math.random()*ROCKS.length)]; }while(rockQuiz.current&&r.id===rockQuiz.current.id);
+  rockQuiz.current=r;
+  const top=r.comp.slice().sort((a,b)=>b[1]-a[1]).slice(0,2).map(c=>c[0]+" "+c[1]+"%").join(" · ");
+  $("#rockQuizClue").innerHTML=`<b style="color:var(--ink)">Pistas de la roca misteriosa</b><br>• Textura: ${esc(r.tex)}<br>• Composición modal: ${esc(top)}<br>• Estructura: ${esc(r.est)}<br>• Condiciones: ${esc(r.gra)}`;
+  $$("#rockQuizOpts button").forEach(b=>{ b.disabled=false; b.classList.remove("ok","bad"); });
+  $("#rockQuizFeedback").textContent=""; $("#rockQuizNext").classList.add("hidden");
+  $("#rockQuizScore").textContent="Puntaje: "+rockQuiz.score;
+}
+$$("#rockQuizOpts button").forEach(b=>b.addEventListener("click",()=>{
+  if(rockQuiz.answered||!rockQuiz.current) return; rockQuiz.answered=true;
+  const r=rockQuiz.current; const ok=b.dataset.rq===r.tipo;
+  b.classList.add(ok?"ok":"bad");
+  if(!ok) $(`#rockQuizOpts button[data-rq="${r.tipo}"]`)?.classList.add("ok");
+  $$("#rockQuizOpts button").forEach(x=>x.disabled=true);
+  if(ok) rockQuiz.score++;
+  try{localStorage.setItem("mineralia-rockquiz",rockQuiz.score);}catch(e){}
+  $("#rockQuizScore").textContent="Puntaje: "+rockQuiz.score;
+  $("#rockQuizFeedback").innerHTML=ok?`🎉 Correcto: es una roca <b>${esc(ROCK_TIPO_LABEL[r.tipo])}</b> — ${esc(r.nombre)}. ${esc(r.clave)}`:`🪨 Era una roca <b>${esc(ROCK_TIPO_LABEL[r.tipo])}</b> — ${esc(r.nombre)}. ${esc(r.gen)}`;
+  $("#rockQuizNext").classList.remove("hidden");
+}));
+$("#rockQuizNext").addEventListener("click",nextRockQuiz);
+function renderEcuadorRocks(){
+  const picks=["andesita","basalto","arenisca","caliza","esquisto","gneis","serpentinita","obsidiana"];
+  $("#ecuadorRocks").innerHTML=picks.map(id=>{ const r=ROCKS.find(x=>x.id===id); return r?`<button type="button" class="ec-card" data-ecrock="${r.id}"><b>${esc(r.nombre)}</b><span>${esc(ROCK_TIPO_LABEL[r.tipo])} — ${esc(r.clas)}</span></button>`:""; }).join("");
+  $$("#ecuadorRocks [data-ecrock]").forEach(b=>b.addEventListener("click",()=>openRock(b.dataset.ecrock,true)));
+}
+
+/* ================= INICIO ================= */
+$("#statMinerales").textContent = MINERALS.length;
+renderGroupChips(); renderColorOptions(); renderGrid(); renderEcuador(); renderIdChoices();
+$("#addMineral").innerHTML = `<option value="">Elige un mineral…</option>` +
+  [...MINERALS].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).map(m=>`<option value="${m.id}">${esc(m.nombre)}</option>`).join("");
+const mineralOpts=[...MINERALS].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")).map(m=>`<option value="${m.id}">${esc(m.nombre)}</option>`).join("");
+$("#compA").innerHTML=mineralOpts; $("#compB").innerHTML=mineralOpts;
+$("#compA").value="pirita"; $("#compB").value="oro";
+renderClave(); renderMohs(null); renderCompare();
+updateCollBadges(); renderCollection();
+renderRockFilters(); renderRocks(); renderCycle(); renderRockClave(); renderEcuadorRocks(); nextRockQuiz();
+</script>
+</body>
+</html>
